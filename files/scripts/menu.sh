@@ -5,7 +5,7 @@
 set -euo pipefail
 cat > /etc/dconf/db/local.d/60-gcad-menu <<'FIN'
 [org/gnome/shell]
-enabled-extensions=['dash-to-panel@jderose9.github.com', 'arcmenu@arcmenu.com', 'places-menu@gnome-shell-extensions.gcampax.github.com']
+enabled-extensions=['dash-to-panel@jderose9.github.com', 'arcmenu@arcmenu.com', 'apps-menu@gnome-shell-extensions.gcampax.github.com', 'places-menu@gnome-shell-extensions.gcampax.github.com']
 favorite-apps=['gcad-centre.desktop', 'gcad-bac-a-sable.desktop', 'gcad-anonyme.desktop', 'gcad-claude.desktop', 'org.gnome.Boxes.desktop', 'io.github.kolunmi.Bazaar.desktop', 'trivalent.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Ptyxis.desktop', 'org.gnome.Settings.desktop']
 
 [org/gnome/desktop/interface]
