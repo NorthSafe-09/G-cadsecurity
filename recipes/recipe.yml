@@ -72,6 +72,17 @@ modules:
         # IA locale
         - ollama
 
+  # VPN Mullvad, depuis le dépôt RPM officiel de Mullvad.
+  # Respecte la vie privée (paiement en liquide/crypto possible, pas de logs),
+  # coupe-circuit intégré. L'app ne garde aucune donnée de connexion.
+  - type: dnf
+    repos:
+      files:
+        - https://repository.mullvad.net/rpm/stable/mullvad.repo
+    install:
+      packages:
+        - mullvad-vpn
+
   # Image de marque, confidentialité par défaut, forteresse
   - type: script
     scripts:
