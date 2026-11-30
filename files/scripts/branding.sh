@@ -41,6 +41,21 @@ if [[ ! -f /etc/dconf/profile/user ]]; then
     mkdir -p /etc/dconf/profile
     printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
 fi
+
+# Écran de connexion (GDM) à la marque G-CAD : logo + message d'accueil.
+mkdir -p /etc/dconf/db/gdm.d
+cat > /etc/dconf/db/gdm.d/10-gcad-login <<'EOF'
+[org/gnome/login-screen]
+logo='/usr/share/pixmaps/gcad-logo.png'
+banner-message-enable=true
+banner-message-text='G-CAD Security — Accès protégé'
+EOF
+# Profil dconf de GDM (créé seulement s'il n'existe pas, pour ne pas écraser Fedora)
+if [[ ! -f /etc/dconf/profile/gdm ]]; then
+    mkdir -p /etc/dconf/profile
+    printf 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' > /etc/dconf/profile/gdm
+fi
+
 dconf update || true
 
 # Écran de démarrage : l'affiche G-CAD avec la demande du mot de passe du disque.
