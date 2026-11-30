@@ -31,6 +31,8 @@ dconf update || true
 
 # Ollama tourne en service local (aucune donnée ne quitte le PC)
 systemctl enable ollama.service 2>/dev/null || true
+# Un modèle d'IA (llama3.2) se télécharge tout seul au premier démarrage
+systemctl enable gcad-ia-modele.service 2>/dev/null || true
 # Alpaca s'installe tout seul à la première connexion de chaque utilisateur
 systemctl --global enable gcad-ia-alpaca.service || true
 
