@@ -1,0 +1,23 @@
+[Unit]
+Description=G-CAD : télécharge un modèle d'IA local (llama3.2) une seule fois
+Documentation=https://github.com/NorthSafe-09/G-cadsecurity
+# Attend que le serveur Ollama et le réseau soient prêts
+After=ollama.service network-online.target
+Wants=ollama.service network-online.target
+# Ne retélécharge pas si c'est déjà fait
+ConditionPathExists=!/var/lib/gcad/modele-ok
+
+[Service]
+Type=oneshot
+Environment=OLLAMA_HOST=127.0.0.1:11434
+# Attend que le serveur réponde (jusqu'à 60 s) avant de télécharger
+ExecStartPre=/usr/bin/bash -c 'for i in $(seq 1 30); do /usr/bin/ollama list >/dev/null 2>&1 && exit 0; sleep 2; done; exit 1'
+ExecStart=/usr/bin/ollama pull llama3.2
+# Marque la tâche comme faite pour ne plus la relancer
+ExecStartPost=/usr/bin/bash -c 'mkdir -p /var/lib/gcad && touch /var/lib/gcad/modele-ok'
+# Réessaie plus tard si pas d'Internet au premier démarrage (ex. VPN pas encore actif)
+Restart=on-failure
+RestartSec=120
+
+[Install]
+WantedBy=multi-user.target
