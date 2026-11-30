@@ -14,6 +14,11 @@ UTIL="${PAM_USER:-}"
 mkdir -p "$GCAD_VAR"; chmod 700 "$GCAD_VAR"
 COMPTEUR="$GCAD_VAR/echecs"
 
+# Trace de diagnostic : prouve que le gardien est bien appelé par PAM et dans
+# quel état il est. Indispensable sur secureblue, où SELinux peut empêcher PAM
+# d'exécuter ce script au login. Ne journalise JAMAIS le mot de passe lui-même.
+journal "garde appelé — service=${PAM_SERVICE:-inconnu} util=$UTIL mode=$MODE contrainte_actif=$CONTRAINTE_ACTIF max_essais=$MAX_ESSAIS hash_contrainte=$([[ -r "$GCAD_ETC/contrainte.hash" ]] && echo present || echo absent)"
+
 # 1. Code de contrainte
 if [[ "$CONTRAINTE_ACTIF" == 1 ]] && verifier_code "$MDP" "$GCAD_ETC/contrainte.hash"; then
     systemd-run --quiet --collect /usr/libexec/gcad/effacer "code de contrainte tapé ($UTIL)"
