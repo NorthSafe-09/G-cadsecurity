@@ -33,6 +33,8 @@ dconf update || true
 systemctl enable ollama.service 2>/dev/null || true
 # Alpaca s'installe tout seul à la première connexion de chaque utilisateur
 systemctl --global enable gcad-ia-alpaca.service || true
+# GNOME Boxes (machines virtuelles Windows) s'installe tout seul à la première connexion
+systemctl --global enable gcad-windows-boxes.service || true
 
 # Le mode anonyme (Tor global) démarre à la demande depuis l'app ; on crée juste l'utilisateur système
 systemd-sysusers /usr/lib/sysusers.d/gcad-tor.conf || true
