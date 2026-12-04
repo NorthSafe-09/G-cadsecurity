@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Détecteur de phishing
+Comment=Analyse un courriel ou un message douteux
+Exec=/usr/libexec/gcad/ia-agent anti-phishing
+Icon=mail-mark-junk
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Anonymiseur de style
+Comment=Reformule pour réduire l'empreinte stylistique
+Exec=/usr/libexec/gcad/ia-agent anti-stylometrie
+Icon=edit-clear
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Traducteur hors ligne
+Comment=Traduit sans rien envoyer sur Internet
+Exec=/usr/libexec/gcad/ia-agent traducteur
+Icon=preferences-desktop-locale
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

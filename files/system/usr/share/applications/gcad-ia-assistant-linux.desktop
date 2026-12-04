@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Assistant Linux / G-CAD
+Comment=Répond aux questions d'usage du système
+Exec=/usr/libexec/gcad/ia-agent assistant-linux
+Icon=computer
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Lecteur de code
+Comment=Explique un bout de code ligne par ligne
+Exec=/usr/libexec/gcad/ia-agent explique-code
+Icon=text-x-script
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

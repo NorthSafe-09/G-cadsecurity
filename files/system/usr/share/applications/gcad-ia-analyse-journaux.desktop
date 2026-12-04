@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Analyste de journaux
+Comment=Repère les anomalies dans des logs
+Exec=/usr/libexec/gcad/ia-agent analyse-journaux
+Icon=utilities-system-monitor
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Synthétiseur web
+Comment=Résume un texte de page web collé
+Exec=/usr/libexec/gcad/ia-agent resume-web
+Icon=text-html
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

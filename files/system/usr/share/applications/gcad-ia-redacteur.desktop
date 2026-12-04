@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Rédacteur professionnel
+Comment=Écrit et corrige des textes clairs
+Exec=/usr/libexec/gcad/ia-agent redacteur
+Icon=accessories-text-editor
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

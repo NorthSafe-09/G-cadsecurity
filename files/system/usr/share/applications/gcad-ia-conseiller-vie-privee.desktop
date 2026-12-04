@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Conseiller vie privée
+Comment=Comment réduire ses traces numériques
+Exec=/usr/libexec/gcad/ia-agent conseiller-vie-privee
+Icon=preferences-system-privacy
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

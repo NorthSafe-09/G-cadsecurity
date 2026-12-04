@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Décodeur de commande
+Comment=Explique une commande terminal avant de la lancer
+Exec=/usr/libexec/gcad/ia-agent explique-commande
+Icon=utilities-terminal
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;
