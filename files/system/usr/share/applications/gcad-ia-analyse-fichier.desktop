@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Analyste de fichier suspect
+Comment=Explique ce que fait un script ou un fichier
+Exec=/usr/libexec/gcad/ia-agent analyse-fichier
+Icon=application-x-executable
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

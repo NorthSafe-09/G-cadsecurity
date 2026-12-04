@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Conseiller de durcissement
+Comment=Renforcer la sécurité d'un système
+Exec=/usr/libexec/gcad/ia-agent durcissement
+Icon=security-medium
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

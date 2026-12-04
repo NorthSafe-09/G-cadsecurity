@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Guide de réponse à incident
+Comment=Premiers pas en cas de compromission soupçonnée
+Exec=/usr/libexec/gcad/ia-agent reponse-incident
+Icon=security-high
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Déchiffreur d'erreurs
+Comment=Comprendre et corriger un message d'erreur
+Exec=/usr/libexec/gcad/ia-agent explique-erreur
+Icon=dialog-error
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Forgeron de phrases de passe
+Comment=Génère des phrases de passe fortes et mémorisables
+Exec=/usr/libexec/gcad/ia-agent phrase-passe
+Icon=dialog-password
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

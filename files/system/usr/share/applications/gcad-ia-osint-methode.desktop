@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Méthodologiste OSINT
+Comment=Méthode de recherche en sources ouvertes (légal)
+Exec=/usr/libexec/gcad/ia-agent osint-methode
+Icon=system-search
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

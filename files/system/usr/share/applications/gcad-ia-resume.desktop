@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Synthèse de document
+Comment=Résume un texte long en points clairs
+Exec=/usr/libexec/gcad/ia-agent resume
+Icon=x-office-document
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

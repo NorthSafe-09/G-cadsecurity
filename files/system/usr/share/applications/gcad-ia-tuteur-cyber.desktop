@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Tuteur cybersécurité
+Comment=Explique les concepts, à ton rythme
+Exec=/usr/libexec/gcad/ia-agent tuteur-cyber
+Icon=applications-science
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

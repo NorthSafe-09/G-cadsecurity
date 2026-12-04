@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Auditeur de configuration
+Comment=Revoit un fichier de config pour la sécurité
+Exec=/usr/libexec/gcad/ia-agent audit-config
+Icon=preferences-system
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

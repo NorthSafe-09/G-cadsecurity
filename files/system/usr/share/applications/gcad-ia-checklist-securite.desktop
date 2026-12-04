@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Générateur de checklists
+Comment=Une liste de contrôle sécurité pour une situation
+Exec=/usr/libexec/gcad/ia-agent checklist-securite
+Icon=checkbox
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

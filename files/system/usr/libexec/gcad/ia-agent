@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+# G-CAD Security — Moteur des agents IA locaux.
+# Chaque agent est un rôle (prompt système) défini dans agents.json.
+# Tout reste 100 % local : on parle au serveur Ollama sur la machine, rien ne sort.
+import json
+import os
+import sys
+import urllib.request
+import urllib.error
+
+CATALOGUE = "/usr/share/gcad/ia/agents.json"
+HOTE = os.environ.get("OLLAMA_HOST", "127.0.0.1:11434").replace("http://", "")
+MODELE = os.environ.get("GCAD_IA_MODELE", "llama3.2")
+
+GRAS = "\033[1m"
+ROUGE = "\033[91m"
+VERT = "\033[92m"
+RAZ = "\033[0m"
+
+
+def charger_agent(cle):
+    try:
+        with open(CATALOGUE, encoding="utf-8") as f:
+            agents = json.load(f)
+    except Exception as e:
+        print(f"{ROUGE}Impossible de lire le catalogue des agents : {e}{RAZ}")
+        sys.exit(1)
+    return agents.get(cle)
+
+
+def serveur_pret():
+    try:
+        urllib.request.urlopen(f"http://{HOTE}/api/tags", timeout=3)
+        return True
+    except Exception:
+        return False
+
+
+def discuter(messages):
+    corps = json.dumps({"model": MODELE, "messages": messages, "stream": True}).encode()
+    req = urllib.request.Request(
+        f"http://{HOTE}/api/chat",
+        data=corps,
+        headers={"Content-Type": "application/json"},
+    )
+    reponse = ""
+    with urllib.request.urlopen(req) as r:
+        for ligne in r:
+            ligne = ligne.strip()
+            if not ligne:
+                continue
+            obj = json.loads(ligne)
+            morceau = obj.get("message", {}).get("content", "")
+            if morceau:
+                sys.stdout.write(morceau)
+                sys.stdout.flush()
+                reponse += morceau
+            if obj.get("done"):
+                break
+    print()
+    return reponse
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage : ia-agent <clé-de-l-agent>")
+        sys.exit(1)
+    agent = charger_agent(sys.argv[1])
+    if not agent:
+        print(f"{ROUGE}Agent inconnu : {sys.argv[1]}{RAZ}")
+        sys.exit(1)
+
+    largeur = 64
+    print(ROUGE + "═" * largeur + RAZ)
+    print(f"{GRAS}  G-CAD IA — {agent['titre']}{RAZ}")
+    if agent.get("sous_titre"):
+        print(f"  {agent['sous_titre']}")
+    print(f"  100 % local · modèle : {MODELE} · tape /quitter pour sortir")
+    print(ROUGE + "═" * largeur + RAZ)
+
+    if not serveur_pret():
+        print(
+            f"\n{ROUGE}⚠ Le serveur Ollama ne répond pas.{RAZ}\n"
+            f"  Ouvre un terminal et lance :  ollama serve\n"
+            f"  (puis, la première fois :  ollama pull {MODELE})\n"
+        )
+
+    messages = [{"role": "system", "content": agent["systeme"]}]
+    while True:
+        try:
+            question = input(f"\n{GRAS}Vous ›{RAZ} ")
+        except (EOFError, KeyboardInterrupt):
+            print()
+            break
+        q = question.strip()
+        if q in ("/quitter", "/quit", "/exit", "/q"):
+            break
+        if not q:
+            continue
+        messages.append({"role": "user", "content": question})
+        print(f"\n{GRAS}{VERT}G-CAD IA ›{RAZ} ", end="")
+        try:
+            reponse = discuter(messages)
+        except urllib.error.URLError as e:
+            print(f"{ROUGE}[connexion au serveur Ollama impossible : {e}]{RAZ}")
+            messages.pop()
+            continue
+        except Exception as e:
+            print(f"{ROUGE}[erreur : {e}]{RAZ}")
+            messages.pop()
+            continue
+        messages.append({"role": "assistant", "content": reponse})
+
+
+if __name__ == "__main__":
+    main()
