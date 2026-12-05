@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Thème G-CAD — Couleurs
+Comment=Changer la couleur d'accent et le fond d'écran du système
+Exec=/usr/libexec/gcad/theme
+Icon=preferences-desktop-theme
+Terminal=true
+Categories=X-GCAD;
+Keywords=thème;couleur;accent;fond;design;G-CAD;
