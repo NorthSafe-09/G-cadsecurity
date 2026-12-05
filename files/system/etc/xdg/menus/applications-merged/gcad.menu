@@ -8,6 +8,7 @@
     <Directory>gcad.directory</Directory>
     <Include>
       <Filename>gcad-centre.desktop</Filename>
+      <Filename>gcad-theme.desktop</Filename>
       <Filename>gcad-fake-travel.desktop</Filename>
       <Filename>org.gnome.Boxes.desktop</Filename>
       <Filename>io.github.kolunmi.Bazaar.desktop</Filename>

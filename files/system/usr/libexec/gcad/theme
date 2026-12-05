@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# G-CAD Security — Sélecteur de thème.
+# Change la couleur d'accent du système et le fond d'écran assorti, en un clic.
+# Tout est appliqué pour la session en cours via gsettings.
+set -uo pipefail
+
+FONDS="/usr/share/backgrounds/gcad/themes"
+
+declare -A ACCENT=( [rouge]=red [bleu]=blue [vert]=green [orange]=orange [violet]=purple [ardoise]=slate )
+declare -A NOM=( [rouge]="Rouge forteresse" [bleu]="Bleu" [vert]="Vert" [orange]="Orange" [violet]="Violet" [ardoise]="Ardoise" )
+
+appliquer() {
+    local cle="$1"
+    local acc="${ACCENT[$cle]}"
+    local fond="$FONDS/$cle.png"
+    gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+    gsettings set org.gnome.desktop.interface accent-color "$acc" 2>/dev/null || true
+    if [[ -f "$fond" ]]; then
+        gsettings set org.gnome.desktop.background picture-uri "file://$fond" 2>/dev/null || true
+        gsettings set org.gnome.desktop.background picture-uri-dark "file://$fond" 2>/dev/null || true
+        gsettings set org.gnome.desktop.background picture-options 'zoom' 2>/dev/null || true
+    fi
+    echo "✔ Thème appliqué : ${NOM[$cle]}"
+}
+
+# Mode direct : theme <clé>
+if [[ "${1:-}" != "" ]]; then
+    if [[ -n "${ACCENT[${1}]:-}" ]]; then
+        appliquer "$1"
+        exit 0
+    fi
+    echo "Thème inconnu : $1 (rouge, bleu, vert, orange, violet, ardoise)"
+    exit 1
+fi
+
+# Mode interactif
+echo "==================================================="
+echo "   G-CAD — Couleurs du système"
+echo "==================================================="
+echo "Choisis une ambiance (le changement est immédiat) :"
+echo
+PS3=$'\n> Numéro du thème : '
+cles=(rouge bleu vert orange violet ardoise)
+options=("Rouge forteresse" "Bleu" "Vert" "Orange" "Violet" "Ardoise" "Quitter")
+select opt in "${options[@]}"; do
+    case "${REPLY:-}" in
+        1|2|3|4|5|6) appliquer "${cles[$((REPLY-1))]}" ;;
+        7) echo "À bientôt."; break ;;
+        *) echo "Choix invalide." ;;
+    esac
+done

@@ -36,6 +36,10 @@ primary-color='#000000'
 picture-uri='file:///usr/share/backgrounds/gcad/gcad-fond.jpg'
 picture-options='zoom'
 primary-color='#000000'
+
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+accent-color='red'
 EOF
 if [[ ! -f /etc/dconf/profile/user ]]; then
     mkdir -p /etc/dconf/profile
