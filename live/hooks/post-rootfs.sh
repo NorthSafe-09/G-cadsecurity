@@ -24,6 +24,20 @@ done
 systemctl --global mask tracker-miner-fs-3.service tracker-miner-fs-control-3.service tracker-extract-3.service 2>/dev/null || :
 systemctl disable clamav-freshclam.service clamav-freshclam.timer 2>/dev/null || :
 
+# Session d'essai seulement : l'installateur Anaconda s'affiche dans Firefox,
+# et Firefox plante avec hardened_malloc (« Segmentation fault », « invalid free »).
+# On le désactive donc dans la session live ; le système installé (copié depuis
+# l'image embarquée, pas depuis ce disque live) garde hardened_malloc.
+shopt -s nullglob
+for f in /etc/ld.so.preload \
+         /usr/lib/systemd/system.conf.d/*.conf /usr/lib/systemd/user.conf.d/*.conf \
+         /etc/systemd/system.conf.d/*.conf /etc/systemd/user.conf.d/*.conf \
+         /usr/lib/environment.d/*.conf /etc/environment.d/*.conf /etc/environment; do
+    [[ -f "$f" ]] && grep -q hardened_malloc "$f" && sed -i '/hardened_malloc/d' "$f"
+done
+shopt -u nullglob
+if [[ -f /etc/ld.so.preload && ! -s /etc/ld.so.preload ]]; then rm -f /etc/ld.so.preload; fi
+
 # L'installateur doit pouvoir lire l'image embarquée (session d'essai seulement :
 # le système installé garde sa politique de signature stricte).
 mkdir -p /etc/containers
