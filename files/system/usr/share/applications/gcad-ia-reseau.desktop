@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Assistant réseau
+Comment=Comprendre et diagnostiquer un réseau
+Exec=/usr/libexec/gcad/ia-agent reseau
+Icon=network-wired
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

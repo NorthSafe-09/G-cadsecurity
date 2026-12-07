@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Veille des menaces
+Comment=Comprendre les types de menaces courantes
+Exec=/usr/libexec/gcad/ia-agent veille-menaces
+Icon=security-low
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

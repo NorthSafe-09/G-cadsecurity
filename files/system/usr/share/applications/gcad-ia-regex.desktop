@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Assistant expressions régulières
+Comment=Écrire et comprendre des regex
+Exec=/usr/libexec/gcad/ia-agent regex
+Icon=text-x-generic
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

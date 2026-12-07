@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Rédacteur d'e-mails pro
+Comment=Écrire un e-mail clair et au bon ton
+Exec=/usr/libexec/gcad/ia-agent email-pro
+Icon=mail-message-new
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

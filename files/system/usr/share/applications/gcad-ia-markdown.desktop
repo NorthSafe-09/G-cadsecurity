@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Metteur en forme Markdown
+Comment=Mettre en forme un texte en Markdown
+Exec=/usr/libexec/gcad/ia-agent markdown
+Icon=text-markdown
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;
