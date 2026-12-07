@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Synthèse de réunion
+Comment=Des notes brutes en compte rendu clair
+Exec=/usr/libexec/gcad/ia-agent notes-reunion
+Icon=x-office-address-book
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

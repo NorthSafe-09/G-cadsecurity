@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Nettoyage de métadonnées
+Comment=Réduire les traces cachées dans les fichiers
+Exec=/usr/libexec/gcad/ia-agent nettoyage-metadonnees
+Icon=edit-clear-all
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

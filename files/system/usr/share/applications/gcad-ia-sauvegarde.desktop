@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Conseiller de sauvegarde
+Comment=Une stratégie de sauvegarde solide (3-2-1)
+Exec=/usr/libexec/gcad/ia-agent sauvegarde
+Icon=drive-harddisk
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Audit de mot de passe
+Comment=Évalue la robustesse d'un mot de passe
+Exec=/usr/libexec/gcad/ia-agent audit-mdp
+Icon=dialog-password
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;

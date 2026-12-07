@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Explique-moi
+Comment=Un tuteur qui vulgarise n'importe quel sujet
+Exec=/usr/libexec/gcad/ia-agent apprendre
+Icon=accessories-dictionary
+Terminal=true
+Categories=X-GCAD-IA;
+Keywords=IA;AI;assistant;G-CAD;
