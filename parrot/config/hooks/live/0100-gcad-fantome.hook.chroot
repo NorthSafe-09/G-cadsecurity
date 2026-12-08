@@ -1,0 +1,86 @@
+#!/bin/sh
+# GCAD OS Fantôme : préparation du système, dans l'image, pendant la construction.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# --- 1. Paquets optionnels : installés un par un ; un nom absent ne casse rien ---
+optionnel() {
+    for p in "$@"; do
+        if apt-get install -y "$p" >/dev/null 2>&1; then echo "  + $p"; else echo "  - $p (absent, ignoré)"; fi
+    done
+}
+apt-get update
+echo "Paquets Parrot :"
+optionnel parrot-drivers parrot-interface parrot-interface-home parrot-menu \
+          parrot-meta-privacy parrot-meta-crypto calamares-settings-parrot \
+          anonsurf anonsurf-gtk parrot-updater firmware-linux
+echo "Ponts Tor :"
+optionnel snowflake-client lyrebird obfs4proxy torsocks nyx onionshare
+echo "Pentest et enquête numérique (sélection, comme GCAD OS) :"
+optionnel nmap ncat masscan wireshark tcpdump aircrack-ng john hashcat hydra sqlmap \
+          nikto ettercap-graphical binwalk macchanger whois dnsutils \
+          sleuthkit testdisk foremost gddrescue dc3dd volatility3 yara clamav hashdeep \
+          metasploit-framework
+
+# --- 2. IA locale (Ollama) : paquet s'il existe, sinon l'installateur officiel ---
+if ! command -v ollama >/dev/null 2>&1; then
+    optionnel ollama
+fi
+if ! command -v ollama >/dev/null 2>&1; then
+    curl -fsSL https://ollama.com/install.sh | sh || echo "  - Ollama non installé (réessayer plus tard)"
+fi
+if command -v ollama >/dev/null 2>&1; then
+    systemctl enable ollama.service 2>/dev/null || true
+    systemctl enable gcad-ia-modele.service
+fi
+
+# --- 3. run0 (élévation des droits utilisée par les scripts G-CAD) ---
+# Debian 13 l'a normalement ; sinon on passe par pkexec.
+if ! command -v run0 >/dev/null 2>&1; then
+    printf '#!/bin/sh\nexec pkexec "$@"\n' > /usr/local/bin/run0
+    chmod 755 /usr/local/bin/run0
+fi
+
+# --- 4. Droits des programmes G-CAD ---
+chmod 755 /usr/libexec/gcad/* /usr/bin/gcad-*
+
+# --- 5. Tor partout, dès le démarrage ---
+systemd-sysusers /usr/lib/sysusers.d/gcad-tor.conf
+install -d -m 755 /etc/gcad
+: > /etc/gcad/tor-ponts.conf
+: > /etc/gcad/tor-onion.conf
+echo fantome > /etc/gcad/edition
+systemctl enable gcad-fantome-verrou.service
+# Le Tor de Debian écoute aussi sur le port 9050 : on le coupe, c'est le nôtre qui sert
+systemctl disable tor.service tor@default.service 2>/dev/null || true
+systemctl mask tor@default.service 2>/dev/null || true
+# AnonSurf (de Parrot) reste disponible, mais ne démarre pas tout seul : notre verrou s'en charge
+systemctl disable anonsurfd.service 2>/dev/null || true
+
+# --- 6. Métadonnées des photos effacées automatiquement, pour chaque utilisateur ---
+systemctl --global enable gcad-exif-auto.service
+
+# --- 7. Traces : heure en UTC, nom d'ordinateur générique ---
+ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+echo UTC > /etc/timezone
+echo localhost > /etc/hostname
+
+# --- 8. Nom du système ---
+NOM="GCAD OS Fantôme"
+for f in /usr/lib/os-release /etc/os-release; do
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    sed -i "s/^PRETTY_NAME=.*/PRETTY_NAME=\"$NOM (basé sur Parrot OS)\"/" "$f"
+done
+cat > /etc/motd <<FIN
+
+  $NOM — basé sur Parrot OS
+  Tor est actif dès le démarrage. Leçons : menu Académie.
+  Note : GCAD OS Fantôme n'est pas un produit officiel de Parrot Security.
+
+FIN
+
+# --- 9. Session d'essai : pas de services réseau inutiles ---
+for s in ssh postgresql redis-server xrdp dnsmasq; do systemctl disable "$s" 2>/dev/null || true; done
+
+apt-get -y autoremove --purge
+apt-get clean

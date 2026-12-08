@@ -5,3 +5,4 @@ cosign.private
 *.iso-CHECKSUM
 __pycache__/
 *.pyc
+parrot/sortie/

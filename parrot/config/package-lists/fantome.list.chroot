@@ -1,0 +1,45 @@
+# GCAD OS Fantôme — paquets de base (Parrot 7 « Echo » / Debian 13).
+# Seulement des paquets sûrs d'exister ; les paquets Parrot plus pointus
+# (thème, menus, AnonSurf, ponts…) sont installés par le hook, un par un.
+
+# Socle Parrot
+parrot-core
+
+# Bureau KDE Plasma
+kde-plasma-desktop
+sddm
+konsole
+dolphin
+plasma-nm
+network-manager
+kwrite
+
+# Installateur (copie la session d'essai sur le disque, chiffrement possible)
+calamares
+
+# Vie privée
+tor
+torbrowser-launcher
+keepassxc
+nftables
+polkitd
+pkexec
+
+# Outils G-CAD (fenêtres, métadonnées, scripts, IA)
+yad
+libimage-exiftool-perl
+mat2
+inotify-tools
+xdg-user-dirs
+python3
+curl
+openssl
+
+# Machines virtuelles (Windows…)
+gnome-boxes
+
+# Disques
+cryptsetup
+cryptsetup-initramfs
+btrfs-progs
+ntfs-3g

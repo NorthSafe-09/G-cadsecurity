@@ -4,6 +4,14 @@
 DOSSIER=/usr/share/gcad/academie
 YAD=(yad --center --window-icon=gcad --title="Académie G-CAD")
 
+# Terminal disponible : Ptyxis (GCAD OS), Konsole (Fantôme) ou celui par défaut
+terminal() {
+    if command -v ptyxis >/dev/null; then ptyxis -- "$@" &
+    elif command -v konsole >/dev/null; then konsole -e "$@" &
+    else x-terminal-emulator -e "$@" &
+    fi
+}
+
 while true; do
     lignes=()
     for f in "$DOSSIER"/*.txt; do
@@ -18,8 +26,8 @@ while true; do
     case $code in
         0) [[ -n "$choix" ]] && "${YAD[@]}" --width=720 --height=600 --text-info \
                --fontname="Monospace 11" --filename="$DOSSIER/$choix" --button="Retour:0" ;;
-        2) ptyxis -- /usr/libexec/gcad/ia-agent prof-anonymat & ;;
-        3) ptyxis -- /usr/libexec/gcad/ia-agent quiz-anonymat & ;;
+        2) terminal /usr/libexec/gcad/ia-agent prof-anonymat ;;
+        3) terminal /usr/libexec/gcad/ia-agent quiz-anonymat ;;
         *) exit 0 ;;
     esac
 done

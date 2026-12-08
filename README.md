@@ -47,33 +47,40 @@ Limites à connaître :
   voient surtout l'adresse IP : il faut le VPN dans le même pays.
 - L'effacement est volontairement **irréversible** : rappelle aux clients de garder une sauvegarde.
 
-### Édition GCAD OS Fantôme (anonymat par défaut)
+### Deuxième produit : GCAD OS Fantôme (basé sur Parrot OS)
 
-Deuxième produit construit à partir du même dépôt (`recipes/recipe-fantome.yml`, image
-`ghcr.io/northsafe-09/gcad-fantome`). Elle garde **tout** GCAD OS (agents IA locaux, VM Windows,
-forteresse, pentest, Académie) et ajoute :
+Un **système à part**, sur sa propre clé USB : un Parrot OS 7 « Echo » (Debian 13, KDE Plasma)
+modifié par G-CAD. Construit par GitHub avec live-build, dans le conteneur officiel de Parrot
+(`parrot/construire.sh`, tâche « Construire la clé GCAD OS Fantôme »). Résultat : `gcad-fantome.iso`.
 
 | Fonction | Ce qui se passe | Fichiers |
 |---|---|---|
-| Tor dès le démarrage | Le verrou bloque tout le trafic **avant** que le réseau s'allume, puis lance Tor : rien ne sort sauf par Tor (IPv6 et UDP bloqués, DNS par Tor) | `gcad-fantome-verrou.service`, `anonyme verrou` |
-| Session d'essai amnésique | Démarrée depuis la clé, la session tourne en mémoire, passe par Tor et ne laisse rien sur le disque | ISO `gcad-fantome` |
-| VM et agents IA par Tor | GNOME Boxes (réseau utilisateur) et Ollama sortent par le PC, donc par Tor | même verrou |
-| Identité réseau | Adresse MAC aléatoire à chaque connexion, nom d'ordinateur non envoyé, horloge en UTC, localisation coupée | `90-gcad-fantome.conf`, `fantome.sh` |
+| Tor dès le démarrage | Tout le trafic est bloqué **avant** que le réseau s'allume, puis Tor démarre : rien ne sort sauf par Tor (IPv6 et UDP bloqués, DNS par Tor) | `gcad-fantome-verrou.service`, `anonyme verrou` |
+| Session d'essai amnésique | Démarrée depuis la clé, la session tourne en mémoire et passe par Tor | live-build |
+| Agents IA locaux | Les mêmes agents que GCAD OS (Ollama), qui sortent eux aussi par Tor | `parrot/fichiers-partages.txt` |
+| Académie G-CAD | 6 leçons, prof IA et quiz | partagée avec GCAD OS |
+| Identité réseau | MAC aléatoire à chaque connexion, nom d'ordinateur non envoyé, horloge en UTC | `90-gcad-fantome.conf`, hook |
 | Ponts Tor | Snowflake ou obfs4 quand Tor est bloqué | `gcad-ponts`, `fantome-ponts` |
-| Mon site .onion | Publie le dossier `~/SiteOnion` comme site .onion, depuis le PC | `gcad-site-onion`, `fantome-onion` |
+| Mon site .onion | Publie `~/SiteOnion` comme site .onion depuis le PC | `gcad-site-onion`, `fantome-onion` |
+| Outils de Parrot | AnonSurf, menu Parrot, outils pentest et forensique, Metasploit | hook `0100-gcad-fantome` |
+| VM Windows | GNOME Boxes (réseau par Tor) | liste de paquets |
 
-L'application « Claude » (service en ligne avec compte, donc pas anonyme) est retirée du menu.
+Où modifier : paquets dans `parrot/config/package-lists/`, réglages dans
+`parrot/config/hooks/live/0100-gcad-fantome.hook.chroot`, fichiers propres à Fantôme dans
+`parrot/fichiers/`, fichiers repris de GCAD OS listés dans `parrot/fichiers-partages.txt`.
 
-### Académie G-CAD (les deux éditions)
+Pas encore dans Fantôme : la forteresse (effacement, code de contrainte, ports USB) et
+Fake Travel, écrits pour Fedora ; à adapter à Debian puis tester. Les fichiers G-CAD sont
+dans l'image mais ne sont pas encore livrés comme paquets : une mise à jour apt ne les met
+pas à jour (il faudra un petit dépôt de paquets G-CAD).
+
+Limites : aucun système ne rend « 100 % anonyme ». GCAD OS Fantôme n'est pas un produit
+officiel de Parrot Security ; on écrit « basé sur Parrot OS ».
+
+### Académie G-CAD
 
 Six leçons (Tor, sites .onion, erreurs d'OPSEC, ponts, site .onion, limites et loi), un
-**prof IA** et un **quiz** qui tournent en local avec Ollama. Menu → Académie.
-
-Limites à connaître (Fantôme) :
-- Aucun système ne rend « 100 % anonyme » : une erreur de l'utilisateur annule la technique.
-- Le coupe-circuit VPN et le VPN Mullvad ne sont pas pensés pour tourner en même temps que le
-  verrou Tor : à tester avant de promettre « Tor dans le VPN ».
-- La ligne Snowflake intégrée peut vieillir ; le script prend d'abord celle du paquet Fedora.
+**prof IA** et un **quiz** qui tournent en local. Menu → Académie. Présente sur les deux clés.
 
 ### Qui fabrique les mises à jour de sécurité ?
 

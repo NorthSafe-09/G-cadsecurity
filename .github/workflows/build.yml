@@ -18,6 +18,10 @@ on:
         description: "ISO seulement (réutiliser la dernière image, sans la reconstruire)"
         type: boolean
         default: false
+      construire_fantome:
+        description: "Construire aussi la clé GCAD OS Fantôme (basé sur Parrot OS)"
+        type: boolean
+        default: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref || github.run_id }}
@@ -25,15 +29,7 @@ concurrency:
 
 jobs:
   image:
-    name: Construire l'image ${{ matrix.edition }}
-    strategy:
-      fail-fast: false # une édition en échec n'arrête pas l'autre
-      matrix:
-        include:
-          - edition: GCAD OS
-            recette: recipe.yml
-          - edition: GCAD OS Fantôme
-            recette: recipe-fantome.yml
+    name: Construire l'image G-CAD Security
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.iso_seulement) }}
     runs-on: ubuntu-latest
     permissions:
@@ -44,22 +40,14 @@ jobs:
       - name: Construire et signer l'image
         uses: blue-build/github-action@v1.13
         with:
-          recipe: ${{ matrix.recette }}
+          recipe: recipe.yml
           cosign_private_key: ${{ secrets.SIGNING_SECRET }}
           registry_token: ${{ github.token }}
           maximize_build_space: true
 
   iso:
-    name: Construire l'ISO ${{ matrix.edition }} (clé USB live + installation)
+    name: Construire l'ISO (clé USB live + installation)
     needs: image
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - edition: GCAD OS
-            image: gcad
-          - edition: GCAD OS Fantôme
-            image: gcad-fantome
     if: ${{ always() && (needs.image.result == 'success' || needs.image.result == 'skipped') && ((github.event_name == 'workflow_dispatch' && (inputs.construire_iso || inputs.iso_seulement)) || startsWith(github.ref, 'refs/tags/v')) }}
     runs-on: ubuntu-24.04
     permissions:
@@ -79,7 +67,7 @@ jobs:
         shell: bash
         run: |
           OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
-          echo "IMAGE_REF=ghcr.io/${OWNER}/${{ matrix.image }}:latest" >> "$GITHUB_OUTPUT"
+          echo "IMAGE_REF=ghcr.io/${OWNER}/gcad:latest" >> "$GITHUB_OUTPUT"
 
       - name: Connexion au registre (image G-CAD)
         shell: bash
@@ -95,23 +83,62 @@ jobs:
           image-ref: ${{ steps.ref.outputs.IMAGE_REF }}
           hook-pre-initramfs: ${{ github.workspace }}/live/hooks/pre-initramfs.sh
           hook-post-rootfs: ${{ github.workspace }}/live/hooks/post-rootfs.sh
-          iso-dest: ${{ runner.temp }}/${{ matrix.image }}.iso
+          iso-dest: ${{ runner.temp }}/gcad.iso
 
       - name: Somme de contrôle
         shell: bash
         run: |
           mkdir -p sortie
-          cp "${{ steps.iso.outputs.iso-dest }}" "sortie/${{ matrix.image }}.iso"
+          cp "${{ steps.iso.outputs.iso-dest }}" sortie/gcad.iso
           cd sortie
-          sha256sum "${{ matrix.image }}.iso" | tee "${{ matrix.image }}.iso.sha256"
+          sha256sum gcad.iso | tee gcad.iso.sha256
 
       - name: Publier l'ISO (téléchargeable 7 jours)
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.image }}-iso
+          name: gcad-iso
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
           path: |
-            sortie/${{ matrix.image }}.iso
-            sortie/${{ matrix.image }}.iso.sha256
+            sortie/gcad.iso
+            sortie/gcad.iso.sha256
+
+  # Deuxième produit : GCAD OS Fantôme, un Parrot OS 7 modifié (Tor dès le démarrage,
+  # agents IA, Académie). Système à part, construit avec live-build (Debian).
+  fantome:
+    name: Construire la clé GCAD OS Fantôme (Parrot)
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.construire_fantome) || startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+    steps:
+      - name: Libérer de l'espace disque
+        uses: ublue-os/remove-unwanted-software@v9
+        with:
+          remove-codeql: true
+
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      # Conteneur officiel de Parrot : il contient déjà la clé qui signe les paquets Parrot
+      - name: Construire l'ISO dans Parrot
+        shell: bash
+        run: |
+          IMAGE=parrotsec/core:7
+          docker pull "$IMAGE" || { IMAGE=parrotsec/core:latest; docker pull "$IMAGE"; }
+          docker run --rm --privileged -v "$PWD":/depot -w /depot "$IMAGE" bash parrot/construire.sh
+
+      - name: Publier l'ISO (téléchargeable 7 jours)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gcad-fantome-iso
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+          path: |
+            parrot/sortie/gcad-fantome.iso
+            parrot/sortie/gcad-fantome.iso.sha256
+            parrot/sortie/gcad-fantome-build.log
