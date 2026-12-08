@@ -59,8 +59,10 @@ for chargeur in grub-pc grub-efi; do
     [[ -d "$modele" ]] || continue
     mkdir -p "config/bootloaders/$chargeur"
     cp -a "$modele/." "config/bootloaders/$chargeur/"
-    grep -rlI -e "Live system" -e "Debian GNU/Linux" "config/bootloaders/$chargeur" 2>/dev/null \
-        | xargs -r sed -i -e "s/Live system/GCAD OS Fantôme/g" -e "s#Debian GNU/Linux#GCAD OS Fantôme#g"
+    fichiers=$(grep -rlI -e "Live system" -e "Debian GNU/Linux" "config/bootloaders/$chargeur" 2>/dev/null || true)
+    for f in $fichiers; do
+        sed -i -e "s/Live system/GCAD OS Fantôme/g" -e "s#Debian GNU/Linux#GCAD OS Fantôme#g" "$f"
+    done
 done
 
 echo "==> Fichiers G-CAD"
