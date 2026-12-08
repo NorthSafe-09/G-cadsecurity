@@ -67,15 +67,9 @@ echo localhost > /etc/hostname
 
 # --- 8. Marque G-CAD (nom, fond d'écran, démarrage, installateur) ---
 NOM="GCAD OS Fantôme"
-for f in /usr/lib/os-release /etc/os-release; do
-    [ -f "$f" ] && [ ! -L "$f" ] || continue
-    sed -i "s/^NAME=.*/NAME=\"$NOM\"/;s/^PRETTY_NAME=.*/PRETTY_NAME=\"$NOM\"/" "$f"
-    sed -i '/^LOGO=/d' "$f"; echo "LOGO=gcad" >> "$f"
-done
-# Les mises à jour de Parrot réécrivent ce fichier : on le remet à la marque après chaque apt
-cat > /etc/apt/apt.conf.d/99-gcad-marque <<'FIN'
-DPkg::Post-Invoke { "if [ -f /usr/lib/os-release ]; then sed -i 's/^NAME=.*/NAME=\"GCAD OS Fantôme\"/;s/^PRETTY_NAME=.*/PRETTY_NAME=\"GCAD OS Fantôme\"/' /usr/lib/os-release; fi"; };
-FIN
+/usr/libexec/gcad/marque-os
+# Les mises à jour de Parrot réécrivent os-release : on remet le nom après chaque apt
+echo 'DPkg::Post-Invoke { "/usr/libexec/gcad/marque-os"; };' > /etc/apt/apt.conf.d/99-gcad-marque
 echo "$NOM" > /etc/issue.net
 printf '%s \\n \\l\n\n' "$NOM" > /etc/issue
 cat > /etc/motd <<FIN
