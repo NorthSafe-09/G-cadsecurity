@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Interface « Mon site .onion » de G-CAD Fantôme.
+YAD=(yad --center --window-icon=gcad --image=gcad --title="Mon site .onion — G-CAD Fantôme")
+etat=$(run0 /usr/libexec/gcad/fantome-onion etat 2>/dev/null || echo inactif)
+
+if [[ "$etat" == actif ]]; then
+    adresse=$(run0 /usr/libexec/gcad/fantome-onion adresse 2>/dev/null)
+    "${YAD[@]}" --width=560 --selectable-labels \
+        --text="<b>Ton site est en ligne sur Tor</b>\n\nAdresse : <b>${adresse}</b>\nDossier publié : ~/SiteOnion\n\nOuvre l'adresse dans Tor Browser pour vérifier." \
+        --button="Désactiver:2" --button="Ouvrir le dossier:3" --button="Fermer:0"
+    case $? in
+        2) systemctl --user disable --now gcad-onion-web.service
+           run0 /usr/libexec/gcad/fantome-onion desactiver >/dev/null &&
+           "${YAD[@]}" --text="Site <b>désactivé</b>. L'adresse est gardée pour la prochaine fois." --button="OK:0" ;;
+        3) xdg-open "$HOME/SiteOnion" ;;
+    esac
+else
+    "${YAD[@]}" --width=560 \
+        --text="<b>Publier un site .onion depuis ce PC</b>\n\n• Tes pages vont dans le dossier <b>~/SiteOnion</b> (index.html…)\n• Fichiers statiques seulement, visibles uniquement par Tor\n• En ligne seulement quand ce PC est allumé\n• N'y mets rien qui t'identifie (leçon 5 de l'Académie)" \
+        --button="Annuler:1" --button="Activer:0" || exit 0
+    mkdir -p "$HOME/SiteOnion"
+    [[ -e "$HOME/SiteOnion/index.html" ]] || printf '<!doctype html>\n<meta charset="utf-8">\n<title>Mon site</title>\n<h1>Bienvenue sur mon site .onion</h1>\n' > "$HOME/SiteOnion/index.html"
+    systemctl --user enable --now gcad-onion-web.service
+    if adresse=$(run0 /usr/libexec/gcad/fantome-onion activer 2>&1); then
+        "${YAD[@]}" --width=560 --selectable-labels --text="Site <b>en ligne</b> :\n\n<b>${adresse}</b>\n\nLa première visite peut prendre une minute." --button="OK:0"
+    else
+        "${YAD[@]}" --text="<b>Échec</b> : ${adresse}" --button="OK:0"
+    fi
+fi

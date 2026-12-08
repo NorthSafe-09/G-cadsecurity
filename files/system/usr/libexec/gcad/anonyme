@@ -6,7 +6,9 @@
 #  - IPv6 et tout le reste (UDP, ICMP…) bloqués
 #  - Seul le service Tor (utilisateur gcad-tor) sort sur le réseau
 # Compatible avec le coupe-circuit VPN : si le VPN est actif, Tor passe dans le VPN.
-# Usage (root, via run0) : anonyme on | off | etat
+# Usage (root, via run0) : anonyme on | off | etat | verrou
+#  verrou : pose seulement les règles (sans attendre Tor). Utilisé au démarrage
+#           par l'édition Fantôme, avant même que le réseau s'allume.
 set -uo pipefail
 source /usr/libexec/gcad/commun.sh
 TABLE=gcad_anonyme
@@ -14,11 +16,9 @@ SERVICE=gcad-anonyme-tor.service
 
 [[ $EUID -eq 0 ]] || { echo "Doit être lancé avec run0." >&2; exit 1; }
 
-case "${1:-etat}" in
-on)
-    systemctl start "$SERVICE" || { echo "Tor n'a pas démarré." >&2; exit 1; }
+poser_regles() {
     nft delete table inet "$TABLE" 2>/dev/null || true
-    nft -f - <<'EOF' || { systemctl stop gcad-anonyme-tor.service; echo "Règles refusées." >&2; exit 1; }
+    nft -f - <<'EOF' || return 1
 table inet gcad_anonyme {
   chain nat_sortie {
     type nat hook output priority -100;
@@ -36,6 +36,12 @@ table inet gcad_anonyme {
   }
 }
 EOF
+}
+
+case "${1:-etat}" in
+on)
+    systemctl start "$SERVICE" || { echo "Tor n'a pas démarré." >&2; exit 1; }
+    poser_regles || { systemctl stop "$SERVICE"; echo "Règles refusées." >&2; exit 1; }
     journal "Mode anonyme (Tor) : activé"
     echo "actif"
     ;;
@@ -45,9 +51,15 @@ off)
     journal "Mode anonyme (Tor) : désactivé"
     echo "inactif"
     ;;
+verrou)
+    poser_regles || { echo "Règles refusées." >&2; exit 1; }
+    systemctl --no-block start "$SERVICE"
+    journal "Édition Fantôme : verrou Tor posé au démarrage"
+    echo "actif"
+    ;;
 etat)
     if nft list table inet "$TABLE" >/dev/null 2>&1; then echo "actif"; else echo "inactif"; fi
     ;;
 *)
-    echo "Usage : anonyme on|off|etat" >&2; exit 1 ;;
+    echo "Usage : anonyme on|off|etat|verrou" >&2; exit 1 ;;
 esac

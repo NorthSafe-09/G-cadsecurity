@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ponts Tor
+Comment=Se connecter à Tor quand il est bloqué (Snowflake, obfs4)
+Exec=gcad-ponts
+Icon=network-vpn
+Categories=X-GCAD-ViePrivee;
+Keywords=tor;pont;bridge;snowflake;obfs4;censure;

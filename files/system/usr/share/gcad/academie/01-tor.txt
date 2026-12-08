@@ -1,0 +1,31 @@
+LEÇON 1 — COMMENT MARCHE TOR
+============================
+
+Sur Internet, chaque site voit ton adresse IP : elle dit à peu près où tu es
+et quel fournisseur tu utilises.
+
+Tor fait passer ta connexion par 3 relais choisis au hasard, quelque part
+dans le monde :
+
+  Toi ──▶ Relais d'entrée ──▶ Relais du milieu ──▶ Relais de sortie ──▶ Site
+
+  • Le relais d'entrée sait QUI tu es, mais pas OÙ tu vas.
+  • Le relais de sortie sait OÙ tu vas, mais pas QUI tu es.
+  • Aucun relais ne connaît les deux à la fois.
+
+C'est le « routage en oignon » : ta demande est emballée dans 3 couches de
+chiffrement, et chaque relais n'en enlève qu'une.
+
+Ce que Tor protège :
+  ✔ ton adresse IP (le site voit celle du relais de sortie)
+  ✔ ce que tu visites (ton fournisseur Internet voit juste « Tor »)
+
+Ce que Tor NE protège PAS :
+  ✘ ce que tu dis toi-même (ton nom, ton courriel, ta photo…)
+  ✘ un compte où tu es connecté (Google, Facebook… savent que c'est toi)
+  ✘ le contenu d'un site sans HTTPS, une fois sorti du relais de sortie
+
+Dans G-CAD Fantôme, TOUT le PC passe par Tor dès le démarrage : si une
+application essaie de sortir autrement, elle est bloquée.
+
+À essayer : ouvre Tor Browser et va sur check.torproject.org

@@ -1,0 +1,25 @@
+LEÇON 6 — LES LIMITES ET LA LOI
+===============================
+
+Aucun système ne rend « 100 % anonyme ». G-CAD Fantôme réduit fortement le
+traçage, mais :
+
+  • Une erreur humaine (leçon 3) annule toute la technique.
+  • Un adversaire qui surveille à la fois ton entrée et ta sortie du réseau
+    Tor peut parfois corréler les deux (attaque de corrélation).
+  • Un logiciel malveillant installé sur ton PC voit tout, avant Tor.
+  • Le service « Claude » du menu IA est un service en ligne avec compte :
+    il n'est PAS anonyme. Les agents IA locaux (Ollama), eux, restent sur
+    ton PC.
+
+Ce que dit la loi (Canada, en général) :
+  • Utiliser Tor, un VPN ou un site .onion est LÉGAL.
+  • Ce qui est illégal hors ligne (acheter de la drogue, des armes, des
+    données volées, du contenu d'exploitation d'enfants…) reste illégal
+    par Tor, et ces endroits sont surveillés.
+  • Les outils de test d'intrusion du menu Pentest s'utilisent seulement
+    sur tes propres machines ou avec une autorisation écrite.
+
+L'anonymat sert à protéger : sources de journalistes, victimes qui
+cherchent de l'aide, militants, gens qui ne veulent pas être profilés par
+la publicité. C'est pour ça que G-CAD le met entre tes mains.

@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+# L'image sera publiée sur ghcr.io/<ton-pseudo-github>/gcad-fantome
+name: gcad-fantome
+description: GCAD OS Fantôme, l'édition anonyme de G-CAD Security (Tor par défaut, style Parrot/Tails).
+
+# Base : secureblue, la variante GNOME (Silverblue) durcie.
+# hardened_malloc, navigateur Trivalent, noyau et sysctl renforcés,
+# mises à jour atomiques avec retour arrière.
+# Pour une carte NVIDIA, remplace par : ghcr.io/secureblue/silverblue-nvidia-open-hardened
+base-image: ghcr.io/secureblue/silverblue-main-hardened
+image-version: latest
+
+modules:
+  # Tout GCAD OS : agents IA, VM Windows, forteresse, pentest, Académie
+  - from-file: modules-gcad.yml
+
+  # Couche Fantôme : Tor dès le démarrage, ponts, site .onion, MAC aléatoire
+  - type: files
+    files:
+      - source: fantome
+        destination: /
+
+  # Transports pour les ponts Tor (absents de Fedora ? la construction continue)
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
+        - snowflake # pont Snowflake (snowflake-client)
+        - lyrebird # pont obfs4
+        - obfs4 # ancien nom d'obfs4 selon la version de Fedora
+        - torsocks # forcer un programme précis à passer par Tor
+        - nyx # moniteur de Tor dans le terminal
+
+  - type: script
+    scripts:
+      - fantome.sh
+
+  # Installe la politique de signature pour que les PC clients
+  # n'acceptent que les mises à jour signées avec TA clé
+  - type: signing

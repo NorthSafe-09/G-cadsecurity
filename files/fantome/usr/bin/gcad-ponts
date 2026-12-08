@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Interface « Ponts Tor » de G-CAD Fantôme.
+YAD=(yad --center --window-icon=gcad --image=gcad --title="Ponts Tor — G-CAD Fantôme")
+etat=$(run0 /usr/libexec/gcad/fantome-ponts etat 2>/dev/null || echo aucun)
+
+choix=$("${YAD[@]}" --width=520 --list --radiolist \
+    --text="<b>Ponts actuels : ${etat}</b>\n\nUtilise un pont si Tor ne se connecte pas, ou si tu ne veux pas que ton réseau voie que tu utilises Tor.\n(Leçon 4 de l'Académie)" \
+    --column="" --column="code:HD" --column="Choix" \
+    TRUE aucun "Aucun pont (le plus rapide)" \
+    FALSE snowflake "Snowflake (simple, recommandé si Tor est bloqué)" \
+    FALSE obfs4 "obfs4 (coller des ponts de bridges.torproject.org)" \
+    --print-column=2 --separator="" --button="Annuler:1" --button="Appliquer:0") || exit 0
+
+case "$choix" in
+obfs4)
+    tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
+    "${YAD[@]}" --width=640 --height=300 --text-info --editable \
+        --text="Colle ici les lignes de ponts obfs4 (une par ligne) :" > "$tmp" || exit 0
+    resultat=$(run0 /usr/libexec/gcad/fantome-ponts obfs4 "$tmp" 2>&1) ;;
+*)  resultat=$(run0 /usr/libexec/gcad/fantome-ponts "$choix" 2>&1) ;;
+esac
+if [[ $? -eq 0 ]]; then
+    "${YAD[@]}" --text="Ponts : <b>${resultat}</b>\nTor redémarre ; la connexion peut prendre une minute." --button="OK:0"
+else
+    "${YAD[@]}" --text="<b>Échec</b> : ${resultat}" --button="OK:0"
+fi

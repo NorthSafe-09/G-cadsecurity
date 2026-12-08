@@ -1,0 +1,22 @@
+LEÇON 4 — PONTS ET CENSURE
+==========================
+
+Certains réseaux (écoles, entreprises, pays) bloquent Tor ou repèrent qu'on
+l'utilise. Les PONTS servent à ça.
+
+Un pont est un relais d'entrée secret, absent de la liste publique. Avec un
+« transport », la connexion se déguise :
+  • obfs4     : le trafic ressemble à du bruit aléatoire
+  • Snowflake : le trafic ressemble à un appel vidéo (WebRTC), relayé par
+                des bénévoles
+  • meek      : le trafic passe par un grand service infonuagique
+
+Dans G-CAD Fantôme : menu Vie privée → « Ponts Tor ».
+  • Choisis Snowflake si tu ne sais pas quoi prendre.
+  • Pour obfs4, demande des ponts sur bridges.torproject.org (ou par
+    courriel à bridges@torproject.org) et colle les lignes reçues.
+
+Quand en utiliser ?
+  ✔ Tor ne se connecte pas
+  ✔ tu ne veux pas que ton réseau sache que tu utilises Tor
+  ✘ inutile sinon : sans censure, Tor normal est plus rapide

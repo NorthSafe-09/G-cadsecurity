@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mon site .onion
+Comment=Publier un petit site visible seulement par Tor
+Exec=gcad-site-onion
+Icon=network-server
+Categories=X-GCAD-ViePrivee;
+Keywords=onion;tor;site;héberger;dark web;

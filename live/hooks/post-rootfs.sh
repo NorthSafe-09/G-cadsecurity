@@ -4,6 +4,11 @@
 set -euo pipefail
 
 IMAGE_REF="ghcr.io/northsafe-09/gcad"
+# Édition Fantôme : le PC installé doit se mettre à jour depuis l'image Fantôme,
+# sinon il reviendrait à GCAD OS (sans Tor par défaut) à la première mise à jour.
+if [[ "$(cat /etc/gcad/edition 2>/dev/null)" == fantome ]]; then
+    IMAGE_REF="ghcr.io/northsafe-09/gcad-fantome"
+fi
 IMAGE_TAG="latest"
 source /etc/os-release
 

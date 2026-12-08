@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Prof anonymat
+Comment=Pose tes questions sur Tor, .onion et la vie privée
+Exec=/usr/libexec/gcad/ia-agent prof-anonymat
+Icon=applications-education
+Terminal=true
+Categories=X-GCAD-IA;X-GCAD-Academie;
+Keywords=IA;tor;onion;anonymat;apprendre;

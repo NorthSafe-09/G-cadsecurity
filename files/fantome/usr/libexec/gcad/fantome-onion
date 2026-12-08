@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Site .onion de l'édition Fantôme (fichiers statiques servis sur 127.0.0.1:8088).
+# Root (via run0). Usage : fantome-onion activer | desactiver | adresse | etat
+set -uo pipefail
+source /usr/libexec/gcad/commun.sh
+CONF=/etc/gcad/tor-onion.conf
+DOSSIER=/var/lib/gcad-tor/onion-site
+[[ $EUID -eq 0 ]] || { echo "Doit être lancé avec run0." >&2; exit 1; }
+
+case "${1:-etat}" in
+activer)
+    printf 'HiddenServiceDir %s\nHiddenServicePort 80 127.0.0.1:8088\n' "$DOSSIER" | install -m 0644 /dev/stdin "$CONF"
+    systemctl restart gcad-anonyme-tor.service
+    for _ in $(seq 1 30); do [[ -s "$DOSSIER/hostname" ]] && break; sleep 1; done
+    [[ -s "$DOSSIER/hostname" ]] || { echo "Tor n'a pas créé l'adresse." >&2; exit 1; }
+    journal "Site .onion : activé"; cat "$DOSSIER/hostname" ;;
+desactiver)
+    : | install -m 0644 /dev/stdin "$CONF"
+    systemctl restart gcad-anonyme-tor.service
+    journal "Site .onion : désactivé (la clé est gardée, même adresse au prochain coup)"; echo inactif ;;
+adresse)
+    cat "$DOSSIER/hostname" 2>/dev/null || { echo "Aucune adresse." >&2; exit 1; } ;;
+etat)
+    if grep -q HiddenServiceDir "$CONF" 2>/dev/null; then echo actif; else echo inactif; fi ;;
+*) echo "Usage : fantome-onion activer|desactiver|adresse|etat" >&2; exit 1 ;;
+esac

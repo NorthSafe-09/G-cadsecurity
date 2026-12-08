@@ -47,6 +47,34 @@ Limites à connaître :
   voient surtout l'adresse IP : il faut le VPN dans le même pays.
 - L'effacement est volontairement **irréversible** : rappelle aux clients de garder une sauvegarde.
 
+### Édition GCAD OS Fantôme (anonymat par défaut)
+
+Deuxième produit construit à partir du même dépôt (`recipes/recipe-fantome.yml`, image
+`ghcr.io/northsafe-09/gcad-fantome`). Elle garde **tout** GCAD OS (agents IA locaux, VM Windows,
+forteresse, pentest, Académie) et ajoute :
+
+| Fonction | Ce qui se passe | Fichiers |
+|---|---|---|
+| Tor dès le démarrage | Le verrou bloque tout le trafic **avant** que le réseau s'allume, puis lance Tor : rien ne sort sauf par Tor (IPv6 et UDP bloqués, DNS par Tor) | `gcad-fantome-verrou.service`, `anonyme verrou` |
+| Session d'essai amnésique | Démarrée depuis la clé, la session tourne en mémoire, passe par Tor et ne laisse rien sur le disque | ISO `gcad-fantome` |
+| VM et agents IA par Tor | GNOME Boxes (réseau utilisateur) et Ollama sortent par le PC, donc par Tor | même verrou |
+| Identité réseau | Adresse MAC aléatoire à chaque connexion, nom d'ordinateur non envoyé, horloge en UTC, localisation coupée | `90-gcad-fantome.conf`, `fantome.sh` |
+| Ponts Tor | Snowflake ou obfs4 quand Tor est bloqué | `gcad-ponts`, `fantome-ponts` |
+| Mon site .onion | Publie le dossier `~/SiteOnion` comme site .onion, depuis le PC | `gcad-site-onion`, `fantome-onion` |
+
+L'application « Claude » (service en ligne avec compte, donc pas anonyme) est retirée du menu.
+
+### Académie G-CAD (les deux éditions)
+
+Six leçons (Tor, sites .onion, erreurs d'OPSEC, ponts, site .onion, limites et loi), un
+**prof IA** et un **quiz** qui tournent en local avec Ollama. Menu → Académie.
+
+Limites à connaître (Fantôme) :
+- Aucun système ne rend « 100 % anonyme » : une erreur de l'utilisateur annule la technique.
+- Le coupe-circuit VPN et le VPN Mullvad ne sont pas pensés pour tourner en même temps que le
+  verrou Tor : à tester avant de promettre « Tor dans le VPN ».
+- La ligne Snowflake intégrée peut vieillir ; le script prend d'abord celle du paquet Fedora.
+
 ### Qui fabrique les mises à jour de sécurité ?
 
 Pas toi. Les correctifs viennent des équipes Fedora (qui suivent les failles publiées et

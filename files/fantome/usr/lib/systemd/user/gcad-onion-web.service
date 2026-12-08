@@ -1,0 +1,14 @@
+[Unit]
+Description=G-CAD Fantôme : serveur local du site .onion (dossier ~/SiteOnion)
+
+[Service]
+ExecStartPre=/usr/bin/mkdir -p %h/SiteOnion
+ExecStart=/usr/bin/python3 -m http.server 8088 --bind 127.0.0.1 --directory %h/SiteOnion
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadOnlyPaths=%h/SiteOnion
+
+[Install]
+WantedBy=default.target

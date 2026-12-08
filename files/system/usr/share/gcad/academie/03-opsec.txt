@@ -1,0 +1,32 @@
+LEÇON 3 — LES ERREURS QUI TRAHISSENT TON IDENTITÉ (OPSEC)
+=========================================================
+
+La technique protège ton adresse. Ce sont tes HABITUDES qui te trahissent.
+Les erreurs les plus fréquentes :
+
+  1. Se connecter à un compte personnel par Tor.
+     → Ton compte, c'est toi. Fais des comptes séparés pour ta vie anonyme.
+
+  2. Réutiliser le même pseudo, la même photo ou le même mot de passe.
+     → Une simple recherche relie tes deux identités.
+
+  3. Écrire comme d'habitude.
+     → Tes tics d'écriture sont une empreinte. L'agent « Anti-stylométrie »
+       du menu IA t'aide à neutraliser ton style.
+
+  4. Partager des photos ou documents avec leurs métadonnées.
+     → Position GPS, modèle d'appareil, nom d'auteur… G-CAD les enlève
+       automatiquement dans Images, et par clic droit pour le reste.
+
+  5. Parler de l'heure, de la météo, de ton quartier.
+     → Ça situe ton fuseau horaire et ta ville. (Fantôme règle l'horloge
+       du système sur UTC pour cette raison.)
+
+  6. Agrandir la fenêtre de Tor Browser ou installer des extensions.
+     → Ça te rend unique parmi les utilisateurs de Tor.
+
+  7. Mélanger les activités dans la même session.
+     → Redémarre ou demande une « Nouvelle identité » dans Tor Browser.
+
+Règle de base : l'anonymat, c'est te fondre dans la foule. Tout ce qui te
+rend différent te rend repérable.
