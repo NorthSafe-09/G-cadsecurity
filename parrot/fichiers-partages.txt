@@ -25,3 +25,8 @@ usr/share/desktop-directories/gcad.directory
 # Métadonnées des photos effacées automatiquement
 usr/bin/gcad-exif-auto
 usr/lib/systemd/user/gcad-exif-auto.service
+# Marque G-CAD : fond d'écran, logo, icône, écran de démarrage
+usr/share/backgrounds/gcad
+usr/share/pixmaps/gcad-logo.png
+usr/share/icons/hicolor/256x256/apps/gcad.png
+usr/share/plymouth/themes/gcad

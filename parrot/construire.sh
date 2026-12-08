@@ -53,6 +53,16 @@ lb config noauto \
 # Nos listes de paquets et nos scripts de préparation
 rsync -a "$ICI/config/" config/
 
+# Menu de démarrage de la clé à la marque G-CAD (au lieu de « Live system »)
+for chargeur in grub-pc grub-efi; do
+    modele=/usr/share/live/build/bootloaders/$chargeur
+    [[ -d "$modele" ]] || continue
+    mkdir -p "config/bootloaders/$chargeur"
+    cp -a "$modele/." "config/bootloaders/$chargeur/"
+    grep -rlI -e "Live system" -e "Debian GNU/Linux" "config/bootloaders/$chargeur" 2>/dev/null \
+        | xargs -r sed -i -e "s/Live system/GCAD OS Fantôme/g" -e "s#Debian GNU/Linux#GCAD OS Fantôme#g"
+done
+
 echo "==> Fichiers G-CAD"
 INC=config/includes.chroot
 # 1. Ce que Fantôme partage avec GCAD OS : agents IA, Académie, mode anonyme, métadonnées
