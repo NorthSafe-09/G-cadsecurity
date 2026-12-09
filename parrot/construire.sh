@@ -48,7 +48,7 @@ lb config noauto \
     --iso-application "GCAD OS Fantome" \
     --iso-publisher "G-CAD Security" \
     --iso-volume "GCAD-Fantome" \
-    --bootappend-live "boot=live components quiet splash noeject hostname=localhost"
+    --bootappend-live "boot=live components quiet splash noeject hostname=localhost i915.enable_psr=0"
 
 # Nos listes de paquets et nos scripts de préparation
 rsync -a "$ICI/config/" config/
