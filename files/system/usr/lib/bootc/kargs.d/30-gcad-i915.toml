@@ -1,0 +1,4 @@
+# G-CAD : sur les portables Intel (Iris Xe, Alder Lake…), l'économie d'énergie
+# de l'écran (PSR) peut figer l'image après le déverrouillage du disque :
+# la flèche apparaît mais rien ne bouge. On la désactive.
+kargs = ["i915.enable_psr=0"]

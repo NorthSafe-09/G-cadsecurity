@@ -1,6 +1,8 @@
 [Unit]
 Description=G-CAD Security : suppression automatique des métadonnées des photos
 After=graphical-session.target
+# Pas dans la session de l'écran de connexion (utilisateur gdm)
+ConditionUser=!@system
 
 [Service]
 Type=simple
