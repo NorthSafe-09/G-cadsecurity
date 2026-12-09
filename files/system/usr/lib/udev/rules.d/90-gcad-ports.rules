@@ -1,2 +1,5 @@
 # G-CAD Security : contrôle des ports USB (voir /usr/libexec/gcad/port-udev)
-ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", RUN+="/usr/libexec/gcad/port-udev %k"
+# Seulement les vrais branchements : on ignore les appareils déjà présents au
+# démarrage (SYNTH_UUID = événement rejoué au démarrage, ex. la clé USB qui
+# porte le système), les concentrateurs (classe 09) et les appareils internes.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{SYNTH_UUID}!="?*", ATTR{bDeviceClass}!="09", ATTR{removable}!="fixed", RUN+="/usr/libexec/gcad/port-udev %k"
