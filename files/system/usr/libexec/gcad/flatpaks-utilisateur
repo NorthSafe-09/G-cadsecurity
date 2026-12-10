@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# G-CAD : installe, une seule fois par utilisateur, les applications livrées en
+# Flatpak (elles ne peuvent pas être mises dans l'image système de façon fiable).
+# Source : Flathub, sous-ensemble « vérifié » seulement (éditeurs vérifiés).
+# Chaque appli est essayée séparément : un échec n'empêche pas les autres.
+# Tant qu'une appli manque, le service réessaie plus tard (pas d'Internet, etc.).
+set -uo pipefail
+
+APPS=(
+    org.gnome.Boxes                    # machines virtuelles (Windows, autres Linux)
+    com.jeffser.Alpaca                 # interface graphique pour l'IA locale (Ollama)
+    org.torproject.torbrowser-launcher # Tor Browser officiel
+    org.onionshare.OnionShare          # partage de fichiers par Tor
+)
+FAIT="$HOME/.local/share/gcad/flatpaks-ok"
+
+flatpak remote-add --user --if-not-exists --subset=verified flathub \
+    /usr/share/secureblue/flathub.flatpakrepo || exit 1
+
+manquantes=()
+for app in "${APPS[@]}"; do
+    flatpak info --user "$app" >/dev/null 2>&1 && continue
+    flatpak info --system "$app" >/dev/null 2>&1 && continue
+    if ! flatpak install --user --noninteractive -y flathub "$app"; then
+        manquantes+=("$app")
+    fi
+done
+
+if (( ${#manquantes[@]} )); then
+    echo "Pas encore installées (nouvel essai plus tard) : ${manquantes[*]}" >&2
+    exit 1
+fi
+mkdir -p "$(dirname "$FAIT")" && touch "$FAIT"

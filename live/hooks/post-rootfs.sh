@@ -14,7 +14,7 @@ if [[ -L /mnt ]]; then rm -f /mnt && mkdir -m 0755 /mnt; fi
 sed -i '/^UMASK[[:blank:]]/s/027/022/' /etc/login.defs
 
 # Pas d'installations ni de mises à jour en arrière-plan dans la session d'essai
-for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer gcad-ia-alpaca.service; do
+for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer gcad-flatpaks.service; do
     systemctl disable --global "$u" 2>/dev/null || :
 done
 for u in rpm-ostreed-automatic.timer rpm-ostree-countme.service rpm-ostree-countme.timer bootloader-update.service; do

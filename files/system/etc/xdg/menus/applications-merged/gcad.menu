@@ -20,7 +20,7 @@
     <Include>
       <Filename>gcad-anonyme.desktop</Filename>
       <Filename>org.keepassxc.KeePassXC.desktop</Filename>
-      <Filename>torbrowser.desktop</Filename>
+      <Filename>org.torproject.torbrowser-launcher.desktop</Filename>
       <Filename>org.onionshare.OnionShare.desktop</Filename>
     </Include>
   </Menu>
