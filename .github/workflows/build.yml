@@ -133,6 +133,10 @@ jobs:
         env:
           PARROT_CORE: parrotsec/core:latest
           PARROT_CORE_DIGEST: "sha256:1e05dccdaf7eb1e58391ee75e5d762d1fa1a2d57238cac1917297b7d39a83c1d"
+          # Parrot fournit grub-common 2.14 ; le GRUB signé de Debian exige 2.12 :
+          # Secure Boot impossible pour l'instant. Clé construite sans Secure Boot,
+          # de façon explicite (à retirer quand les versions s'alignent).
+          GCAD_SANS_SECUREBOOT: "1"
         run: |
           set -euo pipefail
           if [[ -n "$PARROT_CORE_DIGEST" ]]; then
@@ -144,7 +148,7 @@ jobs:
           docker pull "$IMAGE" || { echo "::error::Image ${IMAGE} introuvable, construction arrêtée (aucun repli vers :latest)"; exit 1; }
           echo "Image utilisée : $(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE")"
           echo "(copier l'empreinte sha256:… ci-dessus dans PARROT_CORE_DIGEST pour la figer)"
-          docker run --rm --privileged -v "$PWD":/depot -w /depot "$IMAGE" bash parrot/construire.sh
+          docker run --rm --privileged -e GCAD_SANS_SECUREBOOT -v "$PWD":/depot -w /depot "$IMAGE" bash parrot/construire.sh
 
       - name: Publier l'ISO (téléchargeable 7 jours)
         if: ${{ always() }}
