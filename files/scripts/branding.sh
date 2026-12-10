@@ -47,10 +47,17 @@ if [[ ! -f /etc/dconf/profile/user ]]; then
 fi
 
 # Écran de connexion (GDM) à la marque G-CAD : logo + message d'accueil.
+# Logo en 64 px de haut : GNOME l'affiche à sa taille réelle, et l'image de
+# 512 px recouvrait la liste des comptes et le champ du mot de passe.
+LOGO_GDM=/usr/share/pixmaps/gcad-logo-gdm.png
+if [[ ! -f "$LOGO_GDM" ]]; then
+    echo "ERREUR : $LOGO_GDM manquant (logo réduit de l'écran de connexion)" >&2
+    exit 1
+fi
 mkdir -p /etc/dconf/db/gdm.d
 cat > /etc/dconf/db/gdm.d/10-gcad-login <<'EOF'
 [org/gnome/login-screen]
-logo='/usr/share/pixmaps/gcad-logo.png'
+logo='/usr/share/pixmaps/gcad-logo-gdm.png'
 banner-message-enable=true
 banner-message-text='G-CAD Security — Accès protégé'
 EOF
