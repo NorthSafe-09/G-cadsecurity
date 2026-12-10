@@ -90,8 +90,13 @@ jobs:
           # la dernière image BlueBuild de cette branche (étiquette br-<branche>-...).
           ETIQUETTE=latest
           if [[ "$TYPE_REF" == "branch" && "$BRANCHE" != "$PRINCIPALE" ]]; then
-            ETIQUETTE="$(sudo skopeo list-tags "docker://${IMAGE}" | jq -r '.Tags[]' | grep "^br-${BRANCHE}-" | sort -V | tail -n1 || true)"
-            [[ -n "$ETIQUETTE" ]] || { echo "Aucune image br-${BRANCHE}-* trouvée" >&2; exit 1; }
+            # Préfixe exact (les / du nom de branche deviennent _) suivi d'un nombre
+            # seulement : br-test-123 ne doit pas attraper br-test-v2-456.
+            BR="br-${BRANCHE//\//_}-"
+            ETIQUETTE="$(sudo skopeo list-tags "docker://${IMAGE}" \
+              | jq -r --arg p "$BR" '.Tags[] | select(startswith($p) and (.[($p|length):] | test("^[0-9]+$")))' \
+              | sort -V | tail -n1)"
+            [[ -n "$ETIQUETTE" ]] || { echo "Aucune image ${BR}<nombre> trouvée" >&2; exit 1; }
           fi
           DIGEST="$(sudo skopeo inspect --format '{{.Digest}}' "docker://${IMAGE}:${ETIQUETTE}")"
           [[ "$DIGEST" == sha256:* ]] || { echo "Empreinte introuvable pour ${IMAGE}:${ETIQUETTE}" >&2; exit 1; }
