@@ -27,19 +27,19 @@ EOF
 mkdir -p /etc/dconf/db/local.d
 cat > /etc/dconf/db/local.d/50-gcad <<'EOF'
 [org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/gcad/gcad-fond.jpg'
-picture-uri-dark='file:///usr/share/backgrounds/gcad/gcad-fond.jpg'
+picture-uri='file:///usr/share/backgrounds/gcad/themes/violet.png'
+picture-uri-dark='file:///usr/share/backgrounds/gcad/themes/violet.png'
 picture-options='zoom'
-primary-color='#000000'
+primary-color='#1a0a2e'
 
 [org/gnome/desktop/screensaver]
-picture-uri='file:///usr/share/backgrounds/gcad/gcad-fond.jpg'
+picture-uri='file:///usr/share/backgrounds/gcad/themes/violet.png'
 picture-options='zoom'
-primary-color='#000000'
+primary-color='#1a0a2e'
 
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
-accent-color='red'
+accent-color='purple'
 EOF
 if [[ ! -f /etc/dconf/profile/user ]]; then
     mkdir -p /etc/dconf/profile

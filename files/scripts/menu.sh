@@ -19,13 +19,17 @@ panel-positions='{"0":"BOTTOM"}'
 panel-element-positions='{"0":[{"element":"showAppsButton","visible":false,"position":"stackedTL"},{"element":"activitiesButton","visible":false,"position":"stackedTL"},{"element":"leftBox","visible":true,"position":"stackedTL"},{"element":"taskbar","visible":true,"position":"stackedTL"},{"element":"centerBox","visible":true,"position":"centerMonitor"},{"element":"rightBox","visible":true,"position":"stackedBR"},{"element":"dateMenu","visible":true,"position":"stackedBR"},{"element":"systemMenu","visible":true,"position":"stackedBR"},{"element":"desktopButton","visible":true,"position":"stackedBR"}]}'
 appicon-margin=0
 dot-position='BOTTOM'
+trans-use-custom-bg=true
+trans-bg-color='#4a148c'
+trans-use-custom-opacity=true
+trans-panel-opacity=0.95
 
 [org/gnome/shell/extensions/arcmenu]
 menu-layout='Windows'
 distro-icon=0
-menu-button-icon='Distro_Icon'
-custom-menu-button-icon='file:///usr/share/pixmaps/gcad-logo.png'
-menu-button-icon-size=28
+menu-button-icon='Custom_Icon'
+custom-menu-button-icon='/usr/share/pixmaps/gcad-menu.png'
+menu-button-icon-size=30
 FIN
 dconf update || true
 
