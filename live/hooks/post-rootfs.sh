@@ -13,6 +13,18 @@ mkdir -p /var/lib/rpm-state
 if [[ -L /mnt ]]; then rm -f /mnt && mkdir -m 0755 /mnt; fi
 sed -i '/^UMASK[[:blank:]]/s/027/022/' /etc/login.defs
 
+# hardened_malloc fait planter Firefox (« fatal allocator error: invalid free »),
+# et l'installateur Anaconda s'affiche dans Firefox : sans ce retrait, il se ferme
+# aussitôt. Session d'essai seulement : le système installé vient de l'image
+# embarquée, intacte, et garde hardened_malloc.
+rm -f /etc/ld.so.preload
+shopt -s nullglob
+for f in /usr/lib/systemd/{system,user}.conf.d/*hardened_malloc*.conf \
+         /etc/systemd/{system,user}.conf.d/*hardened_malloc*.conf; do
+    rm -f "$f"
+done
+shopt -u nullglob
+
 # Pas d'installations ni de mises à jour en arrière-plan dans la session d'essai
 for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer; do
     systemctl disable --global "$u" 2>/dev/null || :
