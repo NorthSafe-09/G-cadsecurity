@@ -18,6 +18,7 @@
     <Directory>gcad-ia.directory</Directory>
     <Include>
       <Category>X-GCAD-IA</Category>
+      <Filename>com.jeffser.Alpaca.desktop</Filename>
     </Include>
   </Menu>
   <Menu>

@@ -34,6 +34,17 @@ if command -v ollama >/dev/null 2>&1; then
     systemctl enable gcad-ia-modele.service
 fi
 
+# --- 2b. Interface IA : Alpaca (fenêtre de discussion pour Ollama), déjà sur la clé ---
+optionnel flatpak
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+    if flatpak install --system --noninteractive -y flathub com.jeffser.Alpaca; then
+        echo "  + Alpaca (interface IA)"
+    else
+        echo "  - Alpaca non installé (réessayer plus tard)"
+    fi
+fi
+
 # --- 3. run0 (élévation des droits utilisée par les scripts G-CAD) ---
 # Debian 13 l'a normalement ; sinon on passe par pkexec.
 if ! command -v run0 >/dev/null 2>&1; then
