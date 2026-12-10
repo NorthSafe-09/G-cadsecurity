@@ -177,6 +177,7 @@ cat >>/usr/share/anaconda/interactive-defaults.ks <<EOF
 
 ostreecontainer --url=${IMAGE_REF}:${IMAGE_TAG} --transport=containers-storage --no-signature-verification
 %include /usr/share/anaconda/post-scripts/chiffrement-obligatoire.ks
+%include /usr/share/anaconda/post-scripts/tmp-sur-disque.ks
 %include /usr/share/anaconda/post-scripts/mises-a-jour-signees.ks
 EOF
 
@@ -194,6 +195,25 @@ if [[ -z "$racine" ]] || ! lsblk -s -no TYPE "$racine" | grep -qx crypt; then
         --text="<b>G-CAD Security doit être installé sur un disque chiffré.</b>\n\nL'installation a été arrêtée avant la copie du système. Ferme l'installateur, relance-le,\net à l'étape du disque coche « Chiffrer mes données »\navec une phrase de passe solide." || true
     exit 1
 fi
+%end
+EOF
+
+# Espace temporaire sur le disque cible : en session d'essai, /var/tmp est en
+# mémoire vive. L'installateur y décompresse l'image (~12 Go) et échouait avec
+# « no space left on device » sur un PC à 8 Go de RAM. On redirige /var/tmp
+# vers le disque cible pendant l'installation, puis on nettoie.
+cat >/usr/share/anaconda/post-scripts/tmp-sur-disque.ks <<'EOF'
+%pre-install --erroronfail --log=/tmp/gcad-tmp-disque.log
+set -euxo pipefail
+mkdir -p /mnt/sysroot/.gcad-install-tmp
+mount --bind /mnt/sysroot/.gcad-install-tmp /var/tmp
+df -h /var/tmp
+%end
+
+%post --nochroot --log=/tmp/gcad-tmp-disque-fin.log
+set -x
+umount /var/tmp || umount -l /var/tmp || true
+rm -rf /mnt/sysroot/.gcad-install-tmp || true
 %end
 EOF
 
