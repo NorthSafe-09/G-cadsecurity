@@ -42,7 +42,7 @@ if [[ "$action" == Navigateur* ]]; then
     exit 0
 fi
 
-bw=(bwrap --unshare-all --die-with-parent
+bw=(bwrap --unshare-all --die-with-parent --new-session
     --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64
     --symlink usr/bin /bin --symlink usr/sbin /sbin --ro-bind /etc /etc
     --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --tmpfs /var

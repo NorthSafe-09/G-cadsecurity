@@ -37,8 +37,13 @@ echo "    udp sport 546 udp dport 547 accept"
 echo "    icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert } accept"
 (( ${#V4[@]} )) && echo "    ip daddr { $(IFS=,; echo "${V4[*]}") } accept"
 (( ${#V6[@]} )) && echo "    ip6 daddr { $(IFS=,; echo "${V6[*]}") } accept"
-# Applications VPN (Proton, Mullvad…) qui choisissent leur serveur : ports VPN standards
-echo "    udp dport { 51820, 1194 } accept"
+# Applications VPN (Proton, Mullvad…) qui choisissent leur serveur : ports VPN
+# standards, mais SEULEMENT pour les processus root (démon Mullvad,
+# NetworkManager, WireGuard du noyau). Avant, n'importe quelle application
+# pouvait sortir en UDP sur ces ports vers n'importe quelle adresse, hors VPN.
+# Pour un VPN lancé par un utilisateur (ex. openvpn sans root), mettre les
+# adresses des serveurs dans /etc/gcad/vpn.serveurs (Centre G-CAD).
+echo "    meta skuid 0 udp dport { 51820, 1194 } accept"
 if [[ "$LAN_AUTORISE" == 1 ]]; then
     echo "    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } accept"
     echo "    ip6 daddr fe80::/10 accept"

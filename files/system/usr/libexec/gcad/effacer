@@ -18,12 +18,38 @@ fi
 journal "EFFACEMENT — $RAISON"
 sync
 
-# 1. Détruit les emplacements de clés de chaque volume LUKS
-while read -r dev type; do
-    [[ "$type" == "crypto_LUKS" ]] || continue
+# Volumes visés : SEULEMENT ceux du système (listés dans /etc/crypttab, ou sous
+# la racine du système). Avant, tout disque LUKS branché était détruit, y
+# compris un disque de sauvegarde externe.
+volumes_systeme() {
+    local nom src _r dev m
+    if [[ -r /etc/crypttab ]]; then
+        while read -r nom src _r; do
+            [[ -z "$nom" || "$nom" == \#* ]] && continue
+            case "$src" in
+                UUID=*)            dev="$(blkid -U "${src#UUID=}" 2>/dev/null)" ;;
+                PARTUUID=*|LABEL=*) dev="$(blkid -t "$src" -o device 2>/dev/null | head -1)" ;;
+                /dev/*)            dev="$src" ;;
+                *)                 dev="" ;;
+            esac
+            [[ -n "$dev" ]] && echo "$dev"
+        done < /etc/crypttab
+    fi
+    # Racine réelle (sur Fedora Atomic, « / » est un composefs : on regarde /sysroot)
+    for m in /sysroot / /var /home; do
+        src="$(findmnt -no SOURCE --nofsroot "$m" 2>/dev/null)" || continue
+        [[ "$src" == /dev/* ]] || continue
+        lsblk -s -rpno NAME,FSTYPE "$src" 2>/dev/null | awk '$2 == "crypto_LUKS" {print $1}'
+    done
+}
+
+# 1. Détruit les emplacements de clés des volumes LUKS du système
+while read -r dev; do
+    [[ -b "$dev" && "$(blkid -o value -s TYPE "$dev" 2>/dev/null)" == crypto_LUKS ]] || continue
+    journal "Effacement des clés : $dev"
     cryptsetup luksErase --batch-mode "$dev" 2>/dev/null || \
         cryptsetup erase --batch-mode "$dev" 2>/dev/null || true
-done < <(lsblk -rpno NAME,FSTYPE)
+done < <(volumes_systeme | sort -u)
 
 # 2. Coupe immédiatement (la clé encore en mémoire disparaît avec le courant)
 echo 1 > /proc/sys/kernel/sysrq 2>/dev/null || true

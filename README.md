@@ -30,9 +30,9 @@ Tout est **désactivé et en mode TEST** à la livraison : le client règle chaq
 
 | Fonction | Ce qui se passe | Fichiers |
 |---|---|---|
-| Effacement | Détruit la clé de chiffrement de chaque disque LUKS puis coupe le courant : données illisibles pour toujours | `usr/libexec/gcad/effacer` |
+| Effacement | Détruit la clé de chiffrement des disques LUKS **du système** (/etc/crypttab et racine ; un disque de sauvegarde externe branché n'est pas touché) puis coupe le courant : données illisibles pour toujours | `usr/libexec/gcad/effacer` |
 | Code de contrainte | Ce faux mot de passe, tapé à la connexion ou au verrouillage, déclenche l'effacement | `pam-garde`, PAM `gdm-password` et `login` |
-| Essais avant effacement | N mauvais mots de passe d'affilée = effacement | `pam-garde` |
+| Essais avant effacement | N mauvais mots de passe d'affilée sur un vrai compte local = effacement (un nom inventé ne compte pas) | `pam-garde` |
 | Contrôle des ports USB | Tout appareil inconnu est bloqué ; code des ports ou débranchement en 60 s, sinon effacement (3 mauvais codes = effacement) | `port-udev`, `port-garde`, règle udev |
 | Pas d'Internet sans VPN | Pare-feu nftables : rien ne sort hors du tunnel VPN, pas de fuite DNS | `killswitch-appliquer` |
 | Fake Travel | Fausse position (service de localisation GeoClue) et fuseau horaire de la ville choisie | `gcad-fake-travel` |

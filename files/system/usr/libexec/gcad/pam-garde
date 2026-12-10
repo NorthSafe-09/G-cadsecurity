@@ -11,22 +11,35 @@ IFS= read -r -d '' MDP || true
 UTIL="${PAM_USER:-}"
 [[ -n "$MDP" && -n "$UTIL" ]] || exit 0
 
+# Compte local réel (UID 1000 à 59999) ? Le nom tapé n'est JAMAIS journalisé tel
+# quel : un mot de passe tapé par erreur dans le champ du nom finirait dans le
+# journal. On note l'UID, ou « compte inconnu ».
+UID_CIBLE="$(getent passwd -- "$UTIL" 2>/dev/null | cut -d: -f3)"
+if [[ "$UID_CIBLE" =~ ^[0-9]+$ ]] && (( UID_CIBLE >= 1000 && UID_CIBLE < 60000 )); then
+    COMPTE="uid $UID_CIBLE"
+else
+    UID_CIBLE=""
+    COMPTE="compte inconnu"
+fi
+
 mkdir -p "$GCAD_VAR"; chmod 700 "$GCAD_VAR"
 COMPTEUR="$GCAD_VAR/echecs"
 
 # Trace de diagnostic : prouve que le gardien est bien appelé par PAM et dans
 # quel état il est. Indispensable sur secureblue, où SELinux peut empêcher PAM
 # d'exécuter ce script au login. Ne journalise JAMAIS le mot de passe lui-même.
-journal "garde appelé — service=${PAM_SERVICE:-inconnu} util=$UTIL mode=$MODE contrainte_actif=$CONTRAINTE_ACTIF max_essais=$MAX_ESSAIS hash_contrainte=$([[ -r "$GCAD_ETC/contrainte.hash" ]] && echo present || echo absent)"
+journal "garde appelé — service=${PAM_SERVICE:-inconnu} compte=[$COMPTE] mode=$MODE contrainte_actif=$CONTRAINTE_ACTIF max_essais=$MAX_ESSAIS hash_contrainte=$([[ -r "$GCAD_ETC/contrainte.hash" ]] && echo present || echo absent)"
 
 # 1. Code de contrainte
 if [[ "$CONTRAINTE_ACTIF" == 1 ]] && verifier_code "$MDP" "$GCAD_ETC/contrainte.hash"; then
-    systemd-run --quiet --collect /usr/libexec/gcad/effacer "code de contrainte tapé ($UTIL)"
+    systemd-run --quiet --collect /usr/libexec/gcad/effacer "code de contrainte tapé ($COMPTE)"
     exit 0
 fi
 
-# 2. Compteur d'essais
+# 2. Compteur d'essais : seulement pour les vrais comptes locaux. Un nom
+#    inventé tapé par un intrus ne fait plus avancer le compteur.
 [[ "$MAX_ESSAIS" =~ ^[0-9]+$ && "$MAX_ESSAIS" -gt 0 ]] || exit 0
+[[ -n "$UID_CIBLE" ]] || exit 0
 
 if printf '%s\0' "$MDP" | /usr/sbin/unix_chkpwd "$UTIL" nullok >/dev/null 2>&1; then
     echo 0 > "$COMPTEUR"
@@ -35,9 +48,9 @@ fi
 
 N=$(( $(cat "$COMPTEUR" 2>/dev/null || echo 0) + 1 ))
 echo "$N" > "$COMPTEUR"
-journal "Mauvais mot de passe pour $UTIL ($N/$MAX_ESSAIS)"
+journal "Mauvais mot de passe ($COMPTE) ($N/$MAX_ESSAIS)"
 if (( N >= MAX_ESSAIS )); then
     echo 0 > "$COMPTEUR"
-    systemd-run --quiet --collect /usr/libexec/gcad/effacer "$N mauvais mots de passe ($UTIL)"
+    systemd-run --quiet --collect /usr/libexec/gcad/effacer "$N mauvais mots de passe ($COMPTE)"
 fi
 exit 0
