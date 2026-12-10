@@ -31,7 +31,7 @@ fun afficher_mdp(invite, nb_puces) {
     cadre.SetPosition(bx, by, 10);
     cadre.SetOpacity(1);
 
-    t = Image.Text("Mot de passe du disque", 1, 0.15, 0.15, 1, "Sans Bold 14");
+    t = Image.Text("Mot de passe du disque", 0.75, 0.45, 1, 1, "Sans Bold 14");
     titre.SetImage(t);
     titre.SetPosition(sw / 2 - t.GetWidth() / 2, by + 14, 11);
     titre.SetOpacity(1);
