@@ -7,6 +7,20 @@ IMAGE_REF="ghcr.io/northsafe-09/gcad"
 IMAGE_TAG="latest"
 source /etc/os-release
 
+# Construction depuis une branche de test : l'image embarquée porte l'étiquette
+# de la branche (br-...). L'installateur attend ${IMAGE_REF}:${IMAGE_TAG} :
+# on ajoute cette étiquette localement si elle manque.
+if ! podman image exists "${IMAGE_REF}:${IMAGE_TAG}"; then
+    EMBARQUEE="$(podman images --format '{{.Repository}}:{{.Tag}}' | grep -m1 "^${IMAGE_REF}:" || true)"
+    if [[ -n "$EMBARQUEE" ]]; then
+        podman tag "$EMBARQUEE" "${IMAGE_REF}:${IMAGE_TAG}"
+        echo "Image embarquée ${EMBARQUEE} étiquetée ${IMAGE_REF}:${IMAGE_TAG}"
+    else
+        echo "Image ${IMAGE_REF} introuvable dans le stockage de la clé" >&2
+        exit 1
+    fi
+fi
+
 dnf reinstall -y polkit                       # secureblue retire pkexec
 # firefox : l'installateur (Anaconda Web UI) s'affiche dedans ; on l'installe
 # explicitement comme les ISO de secureblue.

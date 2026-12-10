@@ -80,15 +80,26 @@ jobs:
         shell: bash
         env:
           PROPRIO: ${{ github.repository_owner }}
+          BRANCHE: ${{ github.ref_name }}
+          PRINCIPALE: ${{ github.event.repository.default_branch }}
+          TYPE_REF: ${{ github.ref_type }}
         run: |
           set -euo pipefail
           IMAGE="ghcr.io/${PROPRIO,,}/gcad"
-          DIGEST="$(sudo skopeo inspect --format '{{.Digest}}' "docker://${IMAGE}:latest")"
-          [[ "$DIGEST" == sha256:* ]] || { echo "Empreinte introuvable pour ${IMAGE}:latest" >&2; exit 1; }
+          # Branche principale ou étiquette vX.Y : :latest. Autre branche (test) :
+          # la dernière image BlueBuild de cette branche (étiquette br-<branche>-...).
+          ETIQUETTE=latest
+          if [[ "$TYPE_REF" == "branch" && "$BRANCHE" != "$PRINCIPALE" ]]; then
+            ETIQUETTE="$(sudo skopeo list-tags "docker://${IMAGE}" | jq -r '.Tags[]' | grep "^br-${BRANCHE}-" | sort -V | tail -n1 || true)"
+            [[ -n "$ETIQUETTE" ]] || { echo "Aucune image br-${BRANCHE}-* trouvée" >&2; exit 1; }
+          fi
+          DIGEST="$(sudo skopeo inspect --format '{{.Digest}}' "docker://${IMAGE}:${ETIQUETTE}")"
+          [[ "$DIGEST" == sha256:* ]] || { echo "Empreinte introuvable pour ${IMAGE}:${ETIQUETTE}" >&2; exit 1; }
           cosign verify --key cosign.pub "${IMAGE}@${DIGEST}" > /dev/null
           echo "Image vérifiée : ${IMAGE}@${DIGEST}"
           {
             echo "IMAGE=${IMAGE}"
+            echo "ETIQUETTE=${ETIQUETTE}"
             echo "DIGEST=${DIGEST}"
             echo "IMAGE_DIGEST_REF=${IMAGE}@${DIGEST}"
           } >> "$GITHUB_OUTPUT"
@@ -102,7 +113,7 @@ jobs:
         uses: RoyalOughtness/titanoboa@609f1b3d51e6abd1f445896cf1e0556de9665690
         with:
           image-ref: ${{ steps.ref.outputs.IMAGE_DIGEST_REF }}
-          container-image: ${{ steps.ref.outputs.IMAGE }}:latest
+          container-image: ${{ steps.ref.outputs.IMAGE }}:${{ steps.ref.outputs.ETIQUETTE }}
           hook-pre-initramfs: ${{ github.workspace }}/live/hooks/pre-initramfs.sh
           hook-post-rootfs: ${{ github.workspace }}/live/hooks/post-rootfs.sh
           iso-dest: ${{ runner.temp }}/gcad.iso
@@ -111,12 +122,13 @@ jobs:
         shell: bash
         env:
           IMAGE: ${{ steps.ref.outputs.IMAGE }}
+          ETIQUETTE: ${{ steps.ref.outputs.ETIQUETTE }}
           DIGEST: ${{ steps.ref.outputs.DIGEST }}
         run: |
           set -euo pipefail
-          APRES="$(sudo skopeo inspect --format '{{.Digest}}' "docker://${IMAGE}:latest")"
+          APRES="$(sudo skopeo inspect --format '{{.Digest}}' "docker://${IMAGE}:${ETIQUETTE}")"
           if [[ "$APRES" != "$DIGEST" ]]; then
-            echo "L'image :latest a changé pendant la construction ($DIGEST -> $APRES) : ISO refusée, relancer." >&2
+            echo "L'image :${ETIQUETTE} a changé pendant la construction ($DIGEST -> $APRES) : ISO refusée, relancer." >&2
             exit 1
           fi
 
