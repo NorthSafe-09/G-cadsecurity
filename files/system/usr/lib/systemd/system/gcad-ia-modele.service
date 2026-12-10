@@ -6,6 +6,8 @@ After=ollama.service network-online.target
 Wants=ollama.service network-online.target
 # Ne retélécharge pas si c'est déjà fait
 ConditionPathExists=!/var/lib/gcad/modele-ok
+# Jamais dans la session d'essai de la clé USB (2 Go en mémoire vive)
+ConditionKernelCommandLine=!rd.live.image
 
 [Service]
 # Type=exec (et non oneshot) : le démarrage n'attend JAMAIS la fin du

@@ -8,7 +8,9 @@ IMAGE_TAG="latest"
 source /etc/os-release
 
 dnf reinstall -y polkit                       # secureblue retire pkexec
-dnf install -y --allowerasing anaconda-live libblockdev-btrfs libblockdev-lvm libblockdev-dm jq
+# firefox : l'installateur (Anaconda Web UI) s'affiche dedans ; on l'installe
+# explicitement comme les ISO de secureblue.
+dnf install -y --allowerasing anaconda-live firefox libblockdev-btrfs libblockdev-lvm libblockdev-dm jq
 mkdir -p /var/lib/rpm-state
 if [[ -L /mnt ]]; then rm -f /mnt && mkdir -m 0755 /mnt; fi
 sed -i '/^UMASK[[:blank:]]/s/027/022/' /etc/login.defs
@@ -17,7 +19,8 @@ sed -i '/^UMASK[[:blank:]]/s/027/022/' /etc/login.defs
 for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer gcad-flatpaks.service; do
     systemctl disable --global "$u" 2>/dev/null || :
 done
-for u in rpm-ostreed-automatic.timer rpm-ostree-countme.service rpm-ostree-countme.timer bootloader-update.service; do
+# Pas d'IA téléchargée (2 Go en mémoire vive sur la clé), pas de serveur Ollama
+for u in rpm-ostreed-automatic.timer rpm-ostree-countme.service rpm-ostree-countme.timer bootloader-update.service ollama.service gcad-ia-modele.service; do
     systemctl disable "$u" 2>/dev/null || :
 done
 # Alléger la session d'essai : pas d'indexation ni de mise à jour antivirus au démarrage
@@ -26,23 +29,79 @@ systemctl disable clamav-freshclam.service clamav-freshclam.timer 2>/dev/null ||
 
 # Session d'essai seulement : l'installateur Anaconda s'affiche dans Firefox,
 # et Firefox plante avec hardened_malloc (« Segmentation fault », « invalid free »).
-# On le désactive donc dans la session live ; le système installé (copié depuis
-# l'image embarquée, pas depuis ce disque live) garde hardened_malloc.
-shopt -s nullglob
-for f in /etc/ld.so.preload \
-         /usr/lib/systemd/system.conf.d/*.conf /usr/lib/systemd/user.conf.d/*.conf \
-         /etc/systemd/system.conf.d/*.conf /etc/systemd/user.conf.d/*.conf \
-         /usr/lib/environment.d/*.conf /etc/environment.d/*.conf /etc/environment; do
-    [[ -f "$f" ]] && grep -q hardened_malloc "$f" && sed -i '/hardened_malloc/d' "$f"
-done
-shopt -u nullglob
-if [[ -f /etc/ld.so.preload && ! -s /etc/ld.so.preload ]]; then rm -f /etc/ld.so.preload; fi
+# Comme les ISO de secureblue : SEUL Firefox démarre avec l'allocateur standard ;
+# tout le reste de la session garde hardened_malloc.
+if [[ -x /usr/bin/with-standard-malloc && -x /usr/bin/firefox ]]; then
+    mv /usr/bin/firefox /usr/bin/firefox.bin
+    cat > /usr/bin/firefox <<'FIN'
+#!/usr/bin/bash
+exec /usr/bin/with-standard-malloc /usr/bin/firefox.bin "$@"
+FIN
+    chmod 0755 /usr/bin/firefox
+else
+    # Repli (outil secureblue introuvable) : ancienne méthode, hardened_malloc
+    # retiré de toute la session d'essai. Le système installé n'est pas touché.
+    echo "AVERTISSEMENT : with-standard-malloc absent, hardened_malloc retiré de la session live" >&2
+    shopt -s nullglob
+    for f in /etc/ld.so.preload \
+             /usr/lib/systemd/system.conf.d/*.conf /usr/lib/systemd/user.conf.d/*.conf \
+             /etc/systemd/system.conf.d/*.conf /etc/systemd/user.conf.d/*.conf \
+             /usr/lib/environment.d/*.conf /etc/environment.d/*.conf /etc/environment; do
+        [[ -f "$f" ]] && grep -q hardened_malloc "$f" && sed -i '/hardened_malloc/d' "$f"
+    done
+    shopt -u nullglob
+    if [[ -f /etc/ld.so.preload && ! -s /etc/ld.so.preload ]]; then rm -f /etc/ld.so.preload; fi
+fi
 
-# L'installateur doit pouvoir lire l'image embarquée (session d'essai seulement :
-# le système installé garde sa politique de signature stricte).
+# Comme les ISO de secureblue : XWayland permis dans la session d'essai.
+rm -f /etc/systemd/user/org.gnome.Shell@user.service.d/override.conf
+
+# Outils d'invité VM : coupés dans le système installé (forteresse.sh), mais
+# utiles pour ESSAYER la clé dans VirtualBox/QEMU/VMware (écran, souris).
+for u in vboxservice.service vmtoolsd.service qemu-guest-agent.service; do
+    systemctl enable "$u" 2>/dev/null || :
+done
+
+# Écran de connexion : connexion automatique de liveuser, avec une reconnexion
+# automatique après 10 s si la première session échoue (sinon GDM reste bloqué
+# sur l'écran de connexion). Exécuté par livesys après sa propre configuration.
+mkdir -p /var/lib/livesys/livesys-session-extra.d
+cat > /var/lib/livesys/livesys-session-extra.d/90-gcad-autologin.sh <<'FIN'
+mkdir -p /etc/gdm
+cat > /etc/gdm/custom.conf <<'EOF'
+[daemon]
+AutomaticLoginEnable=True
+AutomaticLogin=liveuser
+TimedLoginEnable=True
+TimedLogin=liveuser
+TimedLoginDelay=10
+EOF
+FIN
+
+# Favori « Installer » : les favoris G-CAD (dconf) remplacent ceux de livesys,
+# on ajoute donc l'installateur en tête, dans la session d'essai seulement.
+if [[ -f /etc/dconf/db/local.d/60-gcad-menu ]]; then
+    if [[ -f /usr/share/applications/liveinst.desktop ]]; then appli=liveinst.desktop
+    else appli=anaconda.desktop; fi
+    sed -i "s/^favorite-apps=\['/favorite-apps=['${appli}', '/" /etc/dconf/db/local.d/60-gcad-menu
+    dconf update
+fi
+
+# L'installateur doit pouvoir lire l'image embarquée (session d'essai seulement).
+# On part de la politique STRICTE de l'image G-CAD (secureblue : tout refuser +
+# images signées), et non plus de celle de Fedora (tout accepter) : seul le
+# stockage local de la clé (containers-storage) est ouvert, pour l'image
+# embarquée, que le workflow a vérifiée avec cosign avant de fabriquer l'ISO.
+# (Exiger aussi la signature ici, comme secureblue, demande que Titanoboa
+# conserve les signatures dans la clé : à valider sur une vraie construction.)
 mkdir -p /etc/containers
+politique=/etc/containers/policy.json
+[[ -f "$politique" ]] || politique=/usr/share/containers/policy.json
+jq -e '.default[0].type == "reject"' "$politique" >/dev/null || {
+    echo "ERREUR : la politique de l'image n'est pas « tout refuser »" >&2; exit 1; }
 jq '.transports["containers-storage"][""]=[{"type":"insecureAcceptAnything"}]' \
-    /usr/share/containers/policy.json > /etc/containers/policy.json
+    "$politique" > /tmp/policy.json
+mv /tmp/policy.json /etc/containers/policy.json
 
 # Pas de mise en veille pendant l'essai ou l'installation
 cat > /usr/share/glib-2.0/schemas/zz3-gcad-live-power.gschema.override <<'FIN'

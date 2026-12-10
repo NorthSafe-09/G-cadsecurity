@@ -50,3 +50,13 @@ ajouter_pam /etc/pam.d/gdm-password '^auth[[:space:]]+substack[[:space:]]+(gdm-p
 
 # Coupe-circuit VPN : le service est toujours actif, il ne bloque que si KILLSWITCH=1
 systemctl enable gcad-killswitch.service
+
+# Outils d'invité de machine virtuelle (VirtualBox, VMware, QEMU) : inutiles sur
+# un PC réel et ce sont des services privilégiés qui parlent à l'hôte de la VM
+# (copie de fichiers, commandes). Coupés dans le système installé ; la session
+# d'essai de la clé USB les réactive pour pouvoir la tester dans une VM
+# (live/hooks/post-rootfs.sh). Un client qui installe G-CAD dans une VM peut
+# les réactiver : systemctl enable --now vboxservice (ou vmtoolsd, qemu-guest-agent).
+for u in vboxservice.service vmtoolsd.service qemu-guest-agent.service; do
+    systemctl disable "$u" 2>/dev/null || :
+done
