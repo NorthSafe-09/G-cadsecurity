@@ -16,7 +16,7 @@ mises à jour signées et réversibles.
 ### Protections en plus de secureblue
 
 - **Disque chiffré obligatoire** : l'installateur refuse d'installer G-CAD Security si la case
-  « Chiffrer mes données » n'est pas cochée (`live/src/installateur.sh`).
+  « Chiffrer mes données » n'est pas cochée (`live/hooks/post-rootfs.sh`).
 - **Photos sans métadonnées** : comme l'appareil photo de GrapheneOS, toute image arrivant dans
   le dossier Images perd automatiquement ses métadonnées EXIF/XMP/IPTC (GPS, appareil, date…),
   sauf l'orientation, sans perte de qualité (`/usr/bin/gcad-exif-auto`, désactivable).
@@ -72,7 +72,7 @@ GitHub (gratuit)                                   Toi                    Tes cl
 |---|---|
 | `recipes/recipe.yml` | Recette de l'OS : base secureblue, personnalisations, signature |
 | `files/` | Fichiers ajoutés au système et script de personnalisation |
-| `live/` | Environnement de la clé USB : session d'essai + installateur Anaconda |
+| `live/hooks/` | Crochets de Titanoboa pour la clé USB : `pre-initramfs.sh` (noyau Fedora, modules live) et `post-rootfs.sh` (session d'essai, installateur Anaconda) |
 | `.github/workflows/build.yml` | Construction automatique de l'image et de l'ISO |
 | `outils/graver-cles.sh` | Grave et vérifie l'ISO sur plusieurs clés d'un coup |
 
@@ -164,7 +164,7 @@ Je ne suis pas avocat ; fais valider ces points par un professionnel avant de co
   tu peux en faire une 2e recette et une 2e clé.
 - Secure Boot : après installation, faire enregistrer la clé secureblue
   (`ujust enroll-secureblue-secure-boot-key`, expliqué dans le guide de bienvenue).
-- Le générateur d'ISO (Titanoboa) est récent : s'il change, adapte `live/` d'après ses exemples
+- Le générateur d'ISO (Titanoboa) est récent : s'il change, adapte `live/hooks/` d'après ses exemples et ceux des ISO de secureblue
   (https://github.com/ublue-os/titanoboa).
 
 ## Crédits
