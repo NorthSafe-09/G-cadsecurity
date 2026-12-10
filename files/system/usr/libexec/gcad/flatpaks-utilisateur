@@ -2,8 +2,12 @@
 # G-CAD : installe, une seule fois par utilisateur, les applications livrées en
 # Flatpak (elles ne peuvent pas être mises dans l'image système de façon fiable).
 # Source : Flathub, sous-ensemble « vérifié » seulement (éditeurs vérifiés).
-# Chaque appli est essayée séparément : un échec n'empêche pas les autres.
-# Tant qu'une appli manque, le service réessaie plus tard (pas d'Internet, etc.).
+#
+# Règles de réessai :
+#  - pas de réseau (Flathub injoignable) : on réessaie plus tard, sans compter ;
+#  - appli absente du dépôt ou installation refusée : on compte ; après
+#    MAX_ECHECS essais, l'appli est notée dans « flatpaks-abandonnees » et
+#    n'est plus réessayée (plus de boucle sans fin).
 set -uo pipefail
 
 APPS=(
@@ -12,22 +16,61 @@ APPS=(
     org.torproject.torbrowser-launcher # Tor Browser officiel
     org.onionshare.OnionShare          # partage de fichiers par Tor
 )
-FAIT="$HOME/.local/share/gcad/flatpaks-ok"
+MAX_ECHECS=6
+ETAT="$HOME/.local/share/gcad"
+FAIT="$ETAT/flatpaks-ok"
+ABANDON="$ETAT/flatpaks-abandonnees"
+COMPTEURS="$ETAT/flatpaks-echecs"
+LISTE="$(mktemp)"; trap 'rm -f "$LISTE"' EXIT
+mkdir -p "$COMPTEURS"
 
 flatpak remote-add --user --if-not-exists --subset=verified flathub \
     /usr/share/secureblue/flathub.flatpakrepo || exit 1
 
-manquantes=()
+# Réseau : la liste des applis du dépôt doit pouvoir être lue
+reseau_ok() {
+    flatpak remote-ls --user --app --columns=application flathub > "$LISTE" 2>/dev/null
+}
+
+if ! reseau_ok; then
+    echo "Flathub injoignable (pas de réseau ?) : nouvel essai plus tard" >&2
+    exit 1
+fi
+
+a_reessayer=0
+echec() {  # echec <appli> <raison>
+    local app="$1" raison="$2" f n
+    f="$COMPTEURS/$app"
+    n=$(( $(cat "$f" 2>/dev/null || echo 0) + 1 ))
+    echo "$n" > "$f"
+    if (( n >= MAX_ECHECS )); then
+        grep -qxF "$app" "$ABANDON" 2>/dev/null || echo "$app" >> "$ABANDON"
+        echo "Abandon après $n essais : $app ($raison)" >&2
+    else
+        echo "Échec $n/$MAX_ECHECS : $app ($raison)" >&2
+        a_reessayer=1
+    fi
+}
+
 for app in "${APPS[@]}"; do
+    grep -qxF "$app" "$ABANDON" 2>/dev/null && continue
     flatpak info --user "$app" >/dev/null 2>&1 && continue
     flatpak info --system "$app" >/dev/null 2>&1 && continue
+    if ! grep -qxF "$app" "$LISTE"; then
+        echec "$app" "absente du dépôt vérifié"
+        continue
+    fi
     if ! flatpak install --user --noninteractive -y flathub "$app"; then
-        manquantes+=("$app")
+        if reseau_ok; then
+            echec "$app" "installation refusée"
+        else
+            echo "Réseau perdu pendant l'installation de $app : nouvel essai plus tard" >&2
+            a_reessayer=1
+        fi
     fi
 done
 
-if (( ${#manquantes[@]} )); then
-    echo "Pas encore installées (nouvel essai plus tard) : ${manquantes[*]}" >&2
+if (( a_reessayer )); then
     exit 1
 fi
-mkdir -p "$(dirname "$FAIT")" && touch "$FAIT"
+touch "$FAIT"

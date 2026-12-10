@@ -1,6 +1,8 @@
 [Unit]
 Description=G-CAD : installe une fois les applis Flatpak (Boxes, Alpaca, Tor Browser, OnionShare)
-After=secureblue-flatpak-setup.service network-online.target
+# network-online.target n'existe pas côté utilisateur : le script vérifie
+# lui-même que Flathub est joignable et réessaie plus tard sinon.
+After=secureblue-flatpak-setup.service
 # Pas pour l'utilisateur gdm, ni dans la session d'essai de la clé USB
 ConditionUser=!@system
 ConditionKernelCommandLine=!rd.live.image
@@ -8,7 +10,8 @@ ConditionPathExists=!%h/.local/share/gcad/flatpaks-ok
 StartLimitIntervalSec=0
 
 [Service]
-Type=oneshot
+# exec : la session n'attend pas la fin des téléchargements
+Type=exec
 ExecStart=/usr/libexec/gcad/flatpaks-utilisateur
 Nice=10
 Restart=on-failure
