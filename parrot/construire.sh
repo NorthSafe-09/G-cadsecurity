@@ -11,15 +11,39 @@ TRAVAIL=/tmp/gcad-fantome
 SORTIE="$ICI/sortie"
 MIROIR=https://deb.parrot.sh/direct/parrot
 MIROIR_PUBLIC=https://deb.parrot.sh/parrot
-DIST=echo
+DIST="echo"   # nom de code de Parrot 7
 
 echo "==> Outils de construction"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends live-build debootstrap rsync wget ca-certificates \
     xorriso squashfs-tools mtools dosfstools grub-pc-bin grub-efi-amd64-bin
-# Démarrage sécurisé (Secure Boot) : pris s'ils sont offerts
-apt-get install -y --no-install-recommends grub-efi-amd64-signed shim-signed || true
+# Démarrage sécurisé (Secure Boot) : GRUB et shim signés. Plus d'échec avalé
+# en silence : sans eux, la clé ne démarre pas sur un PC avec Secure Boot actif.
+secureboot() { apt-get install -y --no-install-recommends grub-efi-amd64-signed shim-signed; }
+if ! secureboot; then
+    echo "!! GRUB/shim signés non installables. Versions disponibles :" >&2
+    apt-cache policy grub-efi-amd64-signed shim-signed grub-efi-amd64-bin grub-common grub2-common >&2 || true
+    # Cause habituelle : grub-common du conteneur plus récent que celui exigé par
+    # le paquet signé. On aligne grub-efi-amd64-bin/grub-common sur cette version.
+    VERSION_BIN="$(apt-cache show grub-efi-amd64-signed 2>/dev/null \
+        | sed -n 's/.*grub-efi-amd64-bin (= \([^)]*\)).*/\1/p' | head -n1)"
+    if [[ -n "$VERSION_BIN" ]]; then
+        echo "==> Alignement de GRUB sur la version $VERSION_BIN (exigée par le paquet signé)"
+        apt-get install -y --no-install-recommends --allow-downgrades \
+            "grub-efi-amd64-bin=$VERSION_BIN" "grub-common=$VERSION_BIN" "grub2-common=$VERSION_BIN" || true
+    fi
+    if ! secureboot; then
+        if [[ "${GCAD_SANS_SECUREBOOT:-0}" == 1 ]]; then
+            echo "!! AVERTISSEMENT : construction SANS Secure Boot (GCAD_SANS_SECUREBOOT=1)." >&2
+            echo "!! La clé ne démarrera pas sur un PC dont le Secure Boot est actif." >&2
+        else
+            echo "ERREUR : GRUB/shim signés impossibles à installer (voir versions ci-dessus)." >&2
+            echo "Pour construire quand même une clé sans Secure Boot : GCAD_SANS_SECUREBOOT=1." >&2
+            exit 1
+        fi
+    fi
+fi
 [[ -f /usr/share/keyrings/parrot-archive-keyring.gpg ]] || apt-get install -y parrot-archive-keyring
 [[ -f /usr/share/keyrings/parrot-archive-keyring.gpg ]] || { echo "Clé de signature de Parrot introuvable." >&2; exit 1; }
 
@@ -48,7 +72,8 @@ lb config noauto \
     --iso-application "GCAD OS Fantome" \
     --iso-publisher "G-CAD Security" \
     --iso-volume "GCAD-Fantome" \
-    --bootappend-live "boot=live components quiet splash noeject hostname=localhost i915.enable_psr=0"
+    --bootappend-live "boot=live components quiet splash noeject hostname=localhost i915.enable_psr=0" \
+    --bootappend-live-failsafe "boot=live components noeject hostname=localhost nomodeset nosplash systemd.show_status=1"
 
 # Nos listes de paquets et nos scripts de préparation
 rsync -a "$ICI/config/" config/
@@ -61,7 +86,7 @@ for chargeur in grub-pc grub-efi; do
     cp -a "$modele/." "config/bootloaders/$chargeur/"
     fichiers=$(grep -rlI -e "Live system" -e "Debian GNU/Linux" "config/bootloaders/$chargeur" 2>/dev/null || true)
     for f in $fichiers; do
-        sed -i -e "s/Live system/GCAD OS Fantôme/g" -e "s#Debian GNU/Linux#GCAD OS Fantôme#g" "$f"
+        sed -i -e "s/Live system/G-CAD Security - Phantom/g" -e "s#Debian GNU/Linux#G-CAD Security - Phantom#g" "$f"
     done
     # Fond violet de l'édition Phantom (remplace l'image Debian du menu)
     cp "$ICI/demarrage/splash.png" "config/bootloaders/$chargeur/splash.png"

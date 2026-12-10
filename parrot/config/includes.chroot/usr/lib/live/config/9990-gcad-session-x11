@@ -1,0 +1,20 @@
+#!/bin/sh
+# GCAD OS Fantôme, session d'essai SEULEMENT (live-config ne tourne qu'au
+# démarrage de la clé) : connexion automatique en session Plasma X11.
+# Wayland reste noir dans VirtualBox et en mode graphique de base (nomodeset).
+# Lancé après la configuration SDDM de live-config.
+
+SESSION=plasmax11
+[ -f "/usr/share/xsessions/${SESSION}.desktop" ] || SESSION=plasma
+[ -f "/usr/share/xsessions/${SESSION}.desktop" ] || exit 0
+
+if [ -f /etc/sddm.conf ] && grep -q '^\[Autologin\]' /etc/sddm.conf; then
+    if grep -q '^Session=' /etc/sddm.conf; then
+        sed -i "s/^Session=.*/Session=${SESSION}/" /etc/sddm.conf
+    else
+        sed -i "/^\[Autologin\]/a Session=${SESSION}" /etc/sddm.conf
+    fi
+else
+    mkdir -p /etc/sddm.conf.d
+    printf '[Autologin]\nSession=%s\n' "$SESSION" > /etc/sddm.conf.d/zz-gcad-live-x11.conf
+fi

@@ -8,6 +8,13 @@ parrot-core
 # Bureau KDE Plasma
 kde-plasma-desktop
 sddm
+# Session X11 : repli quand Wayland ne démarre pas (VirtualBox, mode graphique
+# de base « nomodeset ») ; écran noir sinon
+kwin-x11
+
+# Écran de démarrage (thème violet G-CAD et demande du mot de passe du disque)
+plymouth
+plymouth-label
 konsole
 dolphin
 plasma-nm
