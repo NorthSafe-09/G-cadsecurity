@@ -48,7 +48,7 @@ bw=(bwrap --unshare-all --die-with-parent --new-session
     --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run --tmpfs /var
     --ro-bind-try /var/lib/clamav /var/lib/clamav
     --tmpfs "$HOME" --setenv HOME "$HOME" --chdir "$HOME"
-    --setenv PS1 '[bac-à-sable] \w \$ ')
+    --setenv PS1 '[bac-à-sable] \w \$ ' --setenv SHELL /bin/bash)
 
 if [[ "$reseau" == Internet* ]]; then
     bw+=(--share-net --ro-bind "$(realpath /etc/resolv.conf)" /etc/resolv.conf)
@@ -64,4 +64,12 @@ if [[ "$action" == Examiner* ]]; then
     msg+="\nFichier en lecture seule dans ~/suspect. Outils : file, exiftool, strings, yara, clamscan."
 fi
 
-exec ptyxis --new-window -- "${bw[@]}" bash -c 'printf "%b\n\n" "$1"; exec bash --norc' _ "$msg"
+# --new-session coupe le terminal de contrôle (protection TIOCSTI) : bash
+# perdrait le contrôle des tâches (Ctrl+C, Ctrl+Z). « script » recrée un
+# pseudo-terminal À L'INTÉRIEUR du bac à sable ; le message passe par une
+# variable d'environnement (aucune construction de commande avec le texte).
+bw+=(--setenv GCAD_MSG "$msg")
+if [[ -x /usr/bin/script ]]; then
+    exec ptyxis --new-window -- "${bw[@]}" /usr/bin/script -qfec 'printf "%b\n\n" "$GCAD_MSG"; exec bash --norc' /dev/null
+fi
+exec ptyxis --new-window -- "${bw[@]}" bash -c 'printf "%b\n\n" "$GCAD_MSG"; exec bash --norc'
