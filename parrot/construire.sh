@@ -63,6 +63,8 @@ for chargeur in grub-pc grub-efi; do
     for f in $fichiers; do
         sed -i -e "s/Live system/GCAD OS Fantôme/g" -e "s#Debian GNU/Linux#GCAD OS Fantôme#g" "$f"
     done
+    # Fond violet de l'édition Phantom (remplace l'image Debian du menu)
+    cp "$ICI/demarrage/splash.png" "config/bootloaders/$chargeur/splash.png"
 done
 
 echo "==> Fichiers G-CAD"

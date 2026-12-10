@@ -99,6 +99,14 @@ for b in /etc/calamares/branding/*/branding.desc /usr/share/calamares/branding/*
     [ -f "$b" ] || continue
     sed -i -E "s/^( *)(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName): .*/\1\2: \"$NOM\"/" "$b"
     sed -i -E "s|^( *)productLogo: .*|\1productLogo: \"/usr/share/pixmaps/gcad-logo.png\"|;s|^( *)productIcon: .*|\1productIcon: \"/usr/share/pixmaps/gcad-logo.png\"|" "$b"
+    # Image d'accueil de l'installateur : la bannière violette Phantom
+    sed -i -E "s|^( *)productWelcome: .*|\1productWelcome: \"/usr/share/gcad/fantome/banniere-phantom.png\"|" "$b"
+done
+# Écran de connexion (SDDM) : fond violet Phantom pour chaque thème installé.
+# (Pas de logo géant ici : SDDM n'affiche que les avatars, à taille fixe.)
+for t in /usr/share/sddm/themes/*/; do
+    [ -f "${t}theme.conf" ] || continue
+    printf '[General]\nbackground=/usr/share/backgrounds/gcad/gcad-fond.jpg\n' > "${t}theme.conf.user"
 done
 update-initramfs -u || true
 

@@ -69,6 +69,12 @@ Où modifier : paquets dans `parrot/config/package-lists/`, réglages dans
 `parrot/config/hooks/live/0100-gcad-fantome.hook.chroot`, fichiers propres à Fantôme dans
 `parrot/fichiers/`, fichiers repris de GCAD OS listés dans `parrot/fichiers-partages.txt`.
 
+Thème : Fantôme (édition **Phantom**) est entièrement **violet**, slogan « Linux en mode
+Phantom » : écran de démarrage (`parrot/fichiers/usr/share/plymouth/themes/gcad/`), fond
+d'écran, logo et icône, bannière de l'installateur (`usr/share/gcad/fantome/banniere-phantom.png`),
+menu GRUB de la clé (`parrot/demarrage/splash.png`). Les visuels rouges de GCAD OS ne sont pas
+repris.
+
 Pas encore dans Fantôme : la forteresse (effacement, code de contrainte, ports USB) et
 Fake Travel, écrits pour Fedora ; à adapter à Debian puis tester. Les fichiers G-CAD sont
 dans l'image mais ne sont pas encore livrés comme paquets : une mise à jour apt ne les met
