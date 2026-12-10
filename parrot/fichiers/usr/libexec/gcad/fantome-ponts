@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Ponts Tor de l'édition Fantôme. Root (via run0).
+# Usage : fantome-ponts aucun | snowflake | obfs4 <fichier-de-lignes> | etat
+set -uo pipefail
+source /usr/libexec/gcad/commun.sh
+CONF=/etc/gcad/tor-ponts.conf
+[[ $EUID -eq 0 ]] || { echo "Doit être lancé avec run0." >&2; exit 1; }
+
+binaire() { for b in "$@"; do command -v "$b" && return 0; done; return 1; }
+
+ecrire() { install -m 0644 /dev/stdin "$CONF"; systemctl restart gcad-anonyme-tor.service; }
+
+case "${1:-etat}" in
+aucun)
+    : | ecrire; journal "Ponts Tor : désactivés"; echo aucun ;;
+snowflake)
+    sf=$(binaire snowflake-client) || { echo "Snowflake n'est pas installé sur ce système." >&2; exit 2; }
+    # Lignes de ponts : d'abord celles fournies avec le paquet snowflake (tenues à jour
+    # par Fedora), sinon la ligne intégrée ci-dessous (à rafraîchir si Snowflake ne
+    # se connecte plus : Tor Browser → Paramètres → Connexion affiche la ligne actuelle).
+    exemple=$(find /usr/share/doc /usr/share/snowflake* -name torrc -path '*snowflake*' 2>/dev/null | head -n1)
+    lignes=""
+    [[ -n "$exemple" ]] && lignes=$(grep -E '^Bridge snowflake ' "$exemple")
+    [[ -n "$lignes" ]] || lignes='Bridge snowflake 192.0.2.3:80 2B280B23E1107BB62ABFC40DDCC8824814F80A72 fingerprint=2B280B23E1107BB62ABFC40DDCC8824814F80A72 url=https://1098762253.rsc.cdn77.org/ fronts=www.cdn77.com,www.phpmyadmin.net ice=stun:stun.antisip.com:3478,stun:stun.epygi.com:3478,stun:stun.uls.co.za:3478,stun:stun.voipgate.com:3478 utls-imitate=hellorandomizedalpn'
+    { echo "UseBridges 1"; echo "ClientTransportPlugin snowflake exec $sf"; echo "$lignes"; } | ecrire
+    journal "Ponts Tor : Snowflake"; echo snowflake ;;
+obfs4)
+    fichier=${2:-}; [[ -r "$fichier" ]] || { echo "Fichier de ponts illisible." >&2; exit 1; }
+    ob=$(binaire lyrebird obfs4proxy) || { echo "obfs4 (lyrebird) n'est pas installé sur ce système." >&2; exit 2; }
+    # Garde seulement des lignes de ponts obfs4 valides (aucune autre directive acceptée)
+    lignes=$(sed -e 's/^[[:space:]]*Bridge[[:space:]]\+//' "$fichier" | grep -E '^obfs4 [0-9a-fA-F.:\[\]]+:[0-9]+ [0-9A-Fa-f]{40} cert=[A-Za-z0-9+/=]+ iat-mode=[0-2][[:space:]]*$')
+    [[ -n "$lignes" ]] || { echo "Aucune ligne de pont obfs4 valide." >&2; exit 1; }
+    { echo "UseBridges 1"; echo "ClientTransportPlugin obfs4 exec $ob"; sed 's/^/Bridge /' <<<"$lignes"; } | ecrire
+    journal "Ponts Tor : obfs4 ($(wc -l <<<"$lignes") ponts)"; echo obfs4 ;;
+etat)
+    if grep -q '^UseBridges 1' "$CONF" 2>/dev/null; then
+        grep -m1 -oE '^ClientTransportPlugin [a-z0-9]+' "$CONF" | awk '{print $2}'
+    else echo aucun; fi ;;
+*) echo "Usage : fantome-ponts aucun|snowflake|obfs4 <fichier>|etat" >&2; exit 1 ;;
+esac

@@ -39,7 +39,8 @@ modules:
       skip-unavailable: true
       packages:
         - gnome-shell-extension-dash-to-panel # barre des tâches en bas (activée par menu.sh)
-        - gnome-shell-extension-arcmenu # menu Démarrer (activé par menu.sh)
+        # ArcMenu retiré : absent des dépôts Fedora 45 (le menu Applications
+        # par catégories d'apps-menu le remplace).
         - keepassxc # coffre de mots de passe hors ligne
         - tor # démon Tor pour le mode anonyme global (type AnonSurf)
         - torbrowser-launcher # Tor Browser officiel
@@ -53,8 +54,7 @@ modules:
         - john
         - hashcat
         - hydra
-        - sqlmap
-        - nikto
+        # sqlmap et nikto : absents de Fedora 45 (lanceurs retirés)
         - ettercap
         - binwalk
         - macchanger
@@ -66,7 +66,7 @@ modules:
         - foremost
         - ddrescue
         - dc3dd
-        - python3-volatility3
+        # volatility3 : absent de Fedora 45 (lanceur retiré)
         - yara
         - clamav
         - clamav-update
@@ -93,6 +93,10 @@ modules:
       - forteresse.sh
       - menu.sh
 
-  # Installe la politique de signature pour que les PC clients
-  # n'acceptent que les mises à jour signées avec TA clé
-  - type: signing
+  # Politique de signature : les PC clients n'acceptent que les mises à jour
+  # signées avec TA clé. Remplace le module « signing » de BlueBuild, qui
+  # écrasait la politique stricte de secureblue et écrivait le nom de l'image
+  # en majuscules (signature jamais exigée). Voir files/scripts/signature.sh.
+  - type: script
+    scripts:
+      - signature.sh

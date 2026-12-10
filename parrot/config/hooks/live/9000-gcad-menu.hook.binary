@@ -1,0 +1,45 @@
+#!/bin/sh
+# GCAD OS Fantôme : menu de démarrage de la CLÉ à la marque G-CAD.
+# Exécuté par live-build après la création de l'arborescence binary/, avant
+# l'ISO. Remplace « Debian GNU/Linux … » / « Live system » par
+# « G-CAD Security - Phantom », renomme l'entrée fail-safe et pose l'icône
+# G-CAD (prise dans config/includes.binary, jamais dans /usr/share de l'hôte).
+set -e
+
+# Selon la version de live-build, le hook est lancé depuis le dossier de
+# construction ou depuis binary/ : on se place toujours dans le dossier de construction.
+if [ ! -d binary ] && [ -d ../binary ] && [ -d ../config ]; then
+    cd ..
+fi
+
+NOM="G-CAD Security - Phantom"
+FAILSAFE="Mode graphique de base (VM / dépannage)"
+ICONE=config/includes.binary/boot/grub/gcad.png
+
+[ -d binary/boot/grub ] || { echo "9000-gcad-menu : binary/boot/grub absent" >&2; exit 1; }
+[ -f "$ICONE" ] || { echo "9000-gcad-menu : icône $ICONE absente" >&2; exit 1; }
+
+CFG=$(find binary/boot/grub -name '*.cfg' -type f)
+for f in $CFG; do
+    # Délimiteur # : le libellé fail-safe contient « / »
+    sed -i -E \
+        -e "s#(Debian GNU/Linux|Live system)[^\"']*fail-?safe mode\)?#${NOM} - ${FAILSAFE}#g" \
+        -e "s#Debian GNU/Linux[^\"']*#${NOM}#g" \
+        -e "s#Live system[^\"']*#${NOM}#g" \
+        -e 's#--class debian#--class gcad#g' \
+        "$f"
+done
+
+# Icône : à côté des cfg et dans chaque dossier d'icônes de thème trouvé
+cp "$ICONE" binary/boot/grub/gcad.png
+find binary/boot/grub -type d -name icons -exec cp "$ICONE" {}/gcad.png \;
+
+# Contrôle visible dans le journal de construction
+echo "9000-gcad-menu : entrées du menu de la clé :"
+grep -rhoE "menuentry +[\"'][^\"']*" binary/boot/grub || true
+if grep -rqE "Debian GNU/Linux|Live system" binary/boot/grub; then
+    echo "9000-gcad-menu : AVERTISSEMENT, textes Debian restants :" >&2
+    grep -rnE "Debian GNU/Linux|Live system" binary/boot/grub >&2 || true
+else
+    echo "9000-gcad-menu : aucun texte Debian restant"
+fi

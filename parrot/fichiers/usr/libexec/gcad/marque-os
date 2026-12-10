@@ -1,0 +1,11 @@
+#!/bin/sh
+# Remet le nom « GCAD OS Fantôme » dans os-release (les mises à jour de Parrot le réécrivent).
+# Appelé après chaque installation de paquets (apt) et pendant la construction.
+NOM="GCAD OS Fantôme"
+for f in /usr/lib/os-release /etc/os-release; do
+    [ -f "$f" ] && [ ! -L "$f" ] || continue
+    grep -q "^NAME=\"$NOM\"" "$f" && continue
+    sed -i "s/^NAME=.*/NAME=\"$NOM\"/;s/^PRETTY_NAME=.*/PRETTY_NAME=\"$NOM\"/;/^LOGO=/d" "$f"
+    echo "LOGO=gcad" >> "$f"
+done
+exit 0

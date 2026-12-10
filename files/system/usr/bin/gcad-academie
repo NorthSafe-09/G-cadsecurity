@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Académie G-CAD : leçons pour apprendre l'anonymat et la vie privée,
+# avec un prof IA local (Ollama) pour poser ses questions.
+DOSSIER=/usr/share/gcad/academie
+YAD=(yad --center --window-icon=gcad --title="Académie G-CAD")
+
+# Terminal disponible : Ptyxis (GCAD OS), Konsole (Fantôme) ou celui par défaut
+terminal() {
+    if command -v ptyxis >/dev/null; then ptyxis -- "$@" &
+    elif command -v konsole >/dev/null; then konsole -e "$@" &
+    else x-terminal-emulator -e "$@" &
+    fi
+}
+
+while true; do
+    lignes=()
+    for f in "$DOSSIER"/*.txt; do
+        lignes+=("$(basename "$f")" "$(head -n1 "$f")")
+    done
+    choix=$("${YAD[@]}" --width=560 --height=420 --list \
+        --text="<b>Apprends à protéger ta vie privée</b>\nChoisis une leçon, puis pose tes questions au prof IA (100 % local)." \
+        --column="fichier:HD" --column="Leçon" "${lignes[@]}" \
+        --print-column=1 --separator="" \
+        --button="Prof IA:2" --button="Quiz:3" --button="Fermer:1" --button="Lire:0")
+    code=$?
+    case $code in
+        0) [[ -n "$choix" ]] && "${YAD[@]}" --width=720 --height=600 --text-info \
+               --fontname="Monospace 11" --filename="$DOSSIER/$choix" --button="Retour:0" ;;
+        2) terminal /usr/libexec/gcad/ia-agent prof-anonymat ;;
+        3) terminal /usr/libexec/gcad/ia-agent quiz-anonymat ;;
+        *) exit 0 ;;
+    esac
+done

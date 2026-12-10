@@ -1,0 +1,14 @@
+[Unit]
+Description=G-CAD Fantôme : verrou Tor posé avant que le réseau s'allume
+DefaultDependencies=no
+After=nftables.service local-fs.target
+Before=network-pre.target NetworkManager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/gcad/anonyme verrou
+
+[Install]
+WantedBy=multi-user.target

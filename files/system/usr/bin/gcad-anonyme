@@ -4,7 +4,10 @@ YAD=(yad --center --window-icon=gcad --image=gcad --title="Mode anonyme G-CAD")
 etat=$(systemctl is-active --quiet gcad-anonyme-tor.service && echo actif || echo inactif)
 
 if [[ "$etat" == actif ]]; then
-    "${YAD[@]}" --text="<b>Mode anonyme : ACTIF</b>\nTout ton trafic passe par Tor.\n\nLe désactiver ?" \
+    avert=""
+    [[ "$(cat /etc/gcad/edition 2>/dev/null)" == fantome ]] &&
+        avert="\n\n<b>⚠ Édition Fantôme :</b> sans Tor, ton adresse IP réelle redevient visible.\nAu prochain redémarrage, Tor sera réactivé automatiquement."
+    "${YAD[@]}" --text="<b>Mode anonyme : ACTIF</b>\nTout ton trafic passe par Tor.${avert}\n\nLe désactiver ?" \
         --button="Garder actif:1" --button="Désactiver:0" || exit 0
     run0 /usr/libexec/gcad/anonyme off >/dev/null &&
         "${YAD[@]}" --text="Mode anonyme <b>désactivé</b>.\nConnexion normale (VPN si le coupe-circuit est actif)." --button="OK:0"

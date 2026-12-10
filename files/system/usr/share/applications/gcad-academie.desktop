@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Académie G-CAD
+Comment=Leçons sur Tor, les sites .onion et la vie privée, avec un prof IA
+Exec=gcad-academie
+Icon=applications-education
+Categories=X-GCAD-Academie;
+Keywords=apprendre;cours;tor;onion;anonymat;opsec;

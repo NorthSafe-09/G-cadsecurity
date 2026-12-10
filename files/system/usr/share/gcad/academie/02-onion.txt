@@ -1,0 +1,26 @@
+LEÇON 2 — LES SITES .ONION (LE « DARK WEB »)
+============================================
+
+Un site .onion est un site qui existe SEULEMENT dans le réseau Tor.
+Son adresse ressemble à 56 caractères au hasard suivis de « .onion ».
+
+Différence avec un site normal :
+  • Le visiteur est caché (comme avec Tor ordinaire).
+  • Le SITE AUSSI est caché : personne ne sait sur quel serveur il tourne.
+  • La connexion reste chiffrée de bout en bout, sans relais de sortie.
+
+Qui s'en sert, légalement :
+  • des médias (BBC, New York Times, Deutsche Welle ont leur adresse .onion)
+  • des organismes de dépôt anonyme pour lanceurs d'alerte (SecureDrop)
+  • des services comme DuckDuckGo, Proton Mail ou Facebook
+  • des gens dans des pays où Internet est censuré
+
+Les règles d'or :
+  1. L'adresse est la seule preuve d'identité : prends-la sur le site
+     officiel de l'organisme, jamais d'une liste au hasard.
+  2. Beaucoup de faux sites copient les vrais pour voler des mots de passe
+     ou de l'argent (hameçonnage). Vérifie chaque caractère.
+  3. Les marchés illégaux sont souvent des arnaques ou des pièges de la
+     police. Ce qui est illégal hors de Tor reste illégal sur Tor.
+  4. Ne télécharge pas de fichiers et n'ouvre pas de documents trouvés là.
+     Si tu dois le faire, ouvre-les dans un bac à sable (Dangerzone).

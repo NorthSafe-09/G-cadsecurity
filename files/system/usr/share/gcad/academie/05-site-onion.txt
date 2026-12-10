@@ -1,0 +1,23 @@
+LEÇON 5 — HÉBERGER TON PROPRE SITE .ONION
+=========================================
+
+G-CAD Fantôme peut publier un petit site .onion directement depuis ton PC,
+sans hébergeur et sans nom de domaine à acheter.
+
+Comment ça marche :
+  1. Menu Vie privée → « Mon site .onion » → Activer.
+  2. Mets tes pages (index.html, images…) dans le dossier « SiteOnion »
+     de ton dossier personnel.
+  3. L'application te donne ton adresse .onion. Elle est à toi tant que tu
+     gardes la clé (dans /var/lib/gcad-tor/onion-site).
+
+À savoir :
+  • Le site n'est visible que quand ton PC est allumé et connecté.
+  • Serveur volontairement simple : fichiers statiques seulement, sur
+    127.0.0.1 (invisible hors de Tor).
+  • Ne mets rien qui t'identifie dans les pages ni dans les métadonnées
+    des fichiers (clic droit → Nettoyer les métadonnées).
+  • Tu es responsable de ce que tu publies, comme sur n'importe quel site.
+
+Idées d'usage : blogue personnel, portfolio, page de contact pour une
+source qui veut te joindre sans révéler qui elle est.

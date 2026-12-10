@@ -1,0 +1,12 @@
+# Tor de l'édition G-CAD Fantôme : tout le PC passe par Tor dès le démarrage
+DataDirectory /var/lib/gcad-tor
+SocksPort 127.0.0.1:9050 IsolateDestAddr
+TransPort 127.0.0.1:9040
+DNSPort 127.0.0.1:5353
+VirtualAddrNetworkIPv4 10.192.0.0/10
+AutomapHostsOnResolve 1
+ClientUseIPv6 0
+Log notice syslog
+# Réglages écrits par les applications « Ponts Tor » et « Mon site .onion »
+%include /etc/gcad/tor-ponts.conf
+%include /etc/gcad/tor-onion.conf

@@ -1,0 +1,31 @@
+# Fichiers de GCAD OS (dossier files/system) copiés dans GCAD OS Fantôme.
+# Un chemin par ligne, relatif à files/system ; les * sont permis.
+# Agents IA locaux
+usr/libexec/gcad/ia-agent
+usr/share/gcad/ia/agents.json
+usr/share/applications/gcad-ia-*.desktop
+usr/share/desktop-directories/gcad-ia.directory
+usr/lib/systemd/system/gcad-ia-modele.service
+usr/lib/systemd/system/ollama.service.d/10-gcad-modeles.conf
+usr/lib/tmpfiles.d/gcad-ollama.conf
+# Académie G-CAD
+usr/bin/gcad-academie
+usr/share/gcad/academie
+usr/share/applications/gcad-academie.desktop
+usr/share/desktop-directories/gcad-academie.directory
+# Mode anonyme (verrou Tor) et outils communs
+usr/libexec/gcad/anonyme
+usr/libexec/gcad/commun.sh
+usr/bin/gcad-anonyme
+usr/share/applications/gcad-anonyme.desktop
+usr/lib/systemd/system/gcad-anonyme-tor.service
+usr/lib/sysusers.d/gcad-tor.conf
+usr/share/desktop-directories/gcad-vieprivee.directory
+usr/share/desktop-directories/gcad.directory
+# Métadonnées des photos effacées automatiquement
+usr/bin/gcad-exif-auto
+usr/lib/systemd/user/gcad-exif-auto.service
+# Marque : PAS partagée. Phantom a son propre thème VIOLET (« Linux en mode
+# Phantom ») dans parrot/fichiers/ : fond d'écran, logo, icône, écran de
+# démarrage, bannière. Les visuels rouges de GCAD OS (« Linux. En mode
+# forteresse. ») ne doivent pas arriver sur la clé Phantom.

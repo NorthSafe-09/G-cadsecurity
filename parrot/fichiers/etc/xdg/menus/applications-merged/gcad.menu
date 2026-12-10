@@ -1,0 +1,31 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/1.0/menu.dtd">
+<!-- Menu G-CAD de GCAD OS Fantôme, à côté des catégories de Parrot -->
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>G-CAD Vie privée</Name>
+    <Directory>gcad-vieprivee.directory</Directory>
+    <Include>
+      <Category>X-GCAD-ViePrivee</Category>
+      <Filename>torbrowser.desktop</Filename>
+      <Filename>org.keepassxc.KeePassXC.desktop</Filename>
+      <Filename>org.onionshare.OnionShare.desktop</Filename>
+    </Include>
+  </Menu>
+  <Menu>
+    <Name>G-CAD IA</Name>
+    <Directory>gcad-ia.directory</Directory>
+    <Include>
+      <Category>X-GCAD-IA</Category>
+      <Filename>com.jeffser.Alpaca.desktop</Filename>
+    </Include>
+  </Menu>
+  <Menu>
+    <Name>Académie</Name>
+    <Directory>gcad-academie.directory</Directory>
+    <Include>
+      <Category>X-GCAD-Academie</Category>
+    </Include>
+  </Menu>
+</Menu>

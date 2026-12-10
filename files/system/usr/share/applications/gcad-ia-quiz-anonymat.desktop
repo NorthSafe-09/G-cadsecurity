@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=IA · Quiz anonymat
+Comment=Teste tes connaissances, question par question
+Exec=/usr/libexec/gcad/ia-agent quiz-anonymat
+Icon=applications-games
+Terminal=true
+Categories=X-GCAD-IA;X-GCAD-Academie;
+Keywords=IA;quiz;tor;anonymat;

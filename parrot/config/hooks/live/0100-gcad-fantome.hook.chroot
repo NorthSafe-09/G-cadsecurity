@@ -1,0 +1,177 @@
+#!/bin/sh
+# GCAD OS Fantôme : préparation du système, dans l'image, pendant la construction.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# --- 1. Paquets optionnels : installés un par un ; un nom absent ne casse rien ---
+optionnel() {
+    for p in "$@"; do
+        if apt-get install -y "$p" >/dev/null 2>&1; then echo "  + $p"; else echo "  - $p (absent, ignoré)"; fi
+    done
+}
+apt-get update
+echo "Paquets Parrot :"
+optionnel parrot-drivers parrot-interface parrot-interface-home parrot-menu \
+          parrot-meta-privacy parrot-meta-crypto calamares-settings-parrot \
+          anonsurf anonsurf-gtk parrot-updater firmware-linux
+echo "Ponts Tor :"
+optionnel snowflake-client lyrebird obfs4proxy torsocks nyx onionshare
+echo "Pentest et enquête numérique (sélection, comme GCAD OS) :"
+optionnel nmap ncat masscan wireshark tcpdump aircrack-ng john hashcat hydra sqlmap \
+          nikto ettercap-graphical binwalk macchanger whois dnsutils \
+          sleuthkit testdisk foremost gddrescue dc3dd volatility3 yara clamav hashdeep \
+          metasploit-framework
+echo "Machines virtuelles (pour essayer la clé dans VirtualBox) :"
+optionnel virtualbox-guest-utils virtualbox-guest-x11
+
+# --- 2. IA locale (Ollama) : paquet s'il existe, sinon le binaire officiel ---
+# Version FIXE, vérifiée par SHA-256 (plus de « curl | sh » : on n'exécute plus
+# un script téléchargé). Pour mettre à jour : changer la version ET l'empreinte,
+# prise dans sha256sum.txt de la release GitHub d'Ollama (et recalculée).
+OLLAMA_VERSION="v0.40.21"
+OLLAMA_SHA256="cd138f8e33433ad7d5c227859e7dc04f6333e69fb1ad1729da5d972602064d7b"
+OLLAMA_URL="https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+if ! command -v ollama >/dev/null 2>&1; then
+    optionnel ollama
+fi
+if ! command -v ollama >/dev/null 2>&1; then
+    # zstd est vérifié AVANT le téléchargement (archive .tar.zst)
+    optionnel zstd
+    if ! command -v zstd >/dev/null 2>&1; then
+        echo "ERREUR : zstd introuvable, impossible d'extraire Ollama" >&2
+        exit 1
+    fi
+    tmp_ollama="$(mktemp -d)"
+    if curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$tmp_ollama/ollama.tar.zst" "$OLLAMA_URL"; then
+        if echo "${OLLAMA_SHA256}  $tmp_ollama/ollama.tar.zst" | sha256sum -c - >/dev/null 2>&1; then
+            tar --zstd -xf "$tmp_ollama/ollama.tar.zst" -C /usr/local
+            # IA en mode processeur : les moteurs CUDA (cartes NVIDIA, plus d'1 Go)
+            # sont retirés pour garder l'ISO légère. À valider : une carte NVIDIA
+            # n'accélérera plus l'IA. Mettre OLLAMA_GARDER_CUDA=1 pour les garder.
+            if [ "${OLLAMA_GARDER_CUDA:-0}" != 1 ]; then
+                rm -rf /usr/local/lib/ollama/cuda_*
+            fi
+            ln -sf /usr/local/bin/ollama /usr/bin/ollama
+            # Utilisateur et service, comme l'installateur officiel (sans l'exécuter)
+            id ollama >/dev/null 2>&1 || useradd -r -s /bin/false -U -m -d /usr/share/ollama ollama
+            for g in render video; do getent group "$g" >/dev/null && usermod -aG "$g" ollama; done
+            cat > /etc/systemd/system/ollama.service <<'FIN'
+[Unit]
+Description=Ollama Service
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/ollama serve
+User=ollama
+Group=ollama
+Restart=always
+RestartSec=3
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+[Install]
+WantedBy=default.target
+FIN
+            echo "  + ollama ${OLLAMA_VERSION} (empreinte SHA-256 vérifiée)"
+        else
+            echo "ERREUR : empreinte SHA-256 d'Ollama incorrecte, fichier rejeté" >&2
+            rm -rf "$tmp_ollama"
+            exit 1
+        fi
+    else
+        # Pas d'ISO sans IA en silence : l'échec réseau arrête la construction
+        echo "ERREUR : téléchargement d'Ollama impossible ($OLLAMA_URL)" >&2
+        rm -rf "$tmp_ollama"
+        exit 1
+    fi
+    rm -rf "$tmp_ollama"
+fi
+if command -v ollama >/dev/null 2>&1; then
+    systemctl enable ollama.service 2>/dev/null || true
+    systemctl enable gcad-ia-modele.service
+fi
+
+# --- 2b. Interface IA : Alpaca (fenêtre de discussion pour Ollama), déjà sur la clé ---
+optionnel flatpak
+if command -v flatpak >/dev/null 2>&1; then
+    flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+    if flatpak install --system --noninteractive -y flathub com.jeffser.Alpaca; then
+        echo "  + Alpaca (interface IA)"
+    else
+        echo "  - Alpaca non installé (réessayer plus tard)"
+    fi
+fi
+
+# --- 3. run0 (élévation des droits utilisée par les scripts G-CAD) ---
+# Debian 13 l'a normalement ; sinon on passe par pkexec.
+if ! command -v run0 >/dev/null 2>&1; then
+    printf '#!/bin/sh\nexec pkexec "$@"\n' > /usr/local/bin/run0
+    chmod 755 /usr/local/bin/run0
+fi
+
+# --- 4. Droits des programmes G-CAD ---
+chmod 755 /usr/libexec/gcad/* /usr/bin/gcad-*
+
+# --- 5. Tor partout, dès le démarrage ---
+systemd-sysusers /usr/lib/sysusers.d/gcad-tor.conf
+install -d -m 755 /etc/gcad
+: > /etc/gcad/tor-ponts.conf
+: > /etc/gcad/tor-onion.conf
+echo fantome > /etc/gcad/edition
+systemctl enable gcad-fantome-verrou.service
+# Le Tor de Debian écoute aussi sur le port 9050 : on le coupe, c'est le nôtre qui sert
+systemctl disable tor.service tor@default.service 2>/dev/null || true
+systemctl mask tor@default.service 2>/dev/null || true
+# AnonSurf (de Parrot) reste disponible, mais ne démarre pas tout seul : notre verrou s'en charge
+systemctl disable anonsurfd.service 2>/dev/null || true
+
+# --- 6. Métadonnées des photos effacées automatiquement, pour chaque utilisateur ---
+systemctl --global enable gcad-exif-auto.service
+
+# --- 7. Traces : heure en UTC, nom d'ordinateur générique ---
+ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+echo UTC > /etc/timezone
+echo localhost > /etc/hostname
+
+# --- 8. Marque G-CAD (nom, fond d'écran, démarrage, installateur) ---
+NOM="GCAD OS Fantôme"
+/usr/libexec/gcad/marque-os
+# Les mises à jour de Parrot réécrivent os-release : on remet le nom après chaque apt
+echo 'DPkg::Post-Invoke { "/usr/libexec/gcad/marque-os"; };' > /etc/apt/apt.conf.d/99-gcad-marque
+echo "$NOM" > /etc/issue.net
+printf '%s \\n \\l\n\n' "$NOM" > /etc/issue
+cat > /etc/motd <<FIN
+
+  $NOM — par G-CAD Security (g-cadsecurity.ca)
+  Tor est actif dès le démarrage. Leçons : menu Académie.
+  Basé sur Parrot OS ; n'est pas un produit officiel de Parrot Security.
+
+FIN
+# Écran de démarrage G-CAD (avec la demande du mot de passe du disque)
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    plymouth-set-default-theme gcad || true
+fi
+# GRUB du PC installé : fond violet copié dans /boot/grub (lisible même avec
+# une partition /boot séparée, avant le déverrouillage du disque)
+mkdir -p /boot/grub
+cp /usr/share/backgrounds/gcad/fantome-grub.png /boot/grub/gcad-fantome.png
+# Installateur : « Installer GCAD OS Fantôme »
+for b in /etc/calamares/branding/*/branding.desc /usr/share/calamares/branding/*/branding.desc; do
+    [ -f "$b" ] || continue
+    sed -i -E "s/^( *)(productName|shortProductName|versionedName|shortVersionedName|bootloaderEntryName): .*/\1\2: \"$NOM\"/" "$b"
+    sed -i -E "s|^( *)productLogo: .*|\1productLogo: \"/usr/share/pixmaps/gcad-logo.png\"|;s|^( *)productIcon: .*|\1productIcon: \"/usr/share/pixmaps/gcad-logo.png\"|" "$b"
+    # Image d'accueil de l'installateur : la bannière violette Phantom
+    sed -i -E "s|^( *)productWelcome: .*|\1productWelcome: \"/usr/share/gcad/fantome/banniere-phantom.png\"|" "$b"
+done
+# Écran de connexion (SDDM) : fond violet Phantom pour chaque thème installé.
+# (Pas de logo géant ici : SDDM n'affiche que les avatars, à taille fixe.)
+for t in /usr/share/sddm/themes/*/; do
+    [ -f "${t}theme.conf" ] || continue
+    printf '[General]\nbackground=/usr/share/backgrounds/gcad/gcad-fond.jpg\n' > "${t}theme.conf.user"
+done
+update-initramfs -u || true
+
+# --- 9. Session d'essai : pas de services réseau inutiles ---
+for s in ssh postgresql redis-server xrdp dnsmasq; do systemctl disable "$s" 2>/dev/null || true; done
+
+apt-get -y autoremove --purge
+apt-get clean

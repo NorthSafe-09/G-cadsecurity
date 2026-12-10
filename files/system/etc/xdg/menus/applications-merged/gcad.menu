@@ -18,11 +18,19 @@
     <Name>Vie privée</Name>
     <Directory>gcad-vieprivee.directory</Directory>
     <Include>
+      <Category>X-GCAD-ViePrivee</Category>
       <Filename>gcad-anonyme.desktop</Filename>
       <Filename>mullvad-vpn.desktop</Filename>
       <Filename>org.keepassxc.KeePassXC.desktop</Filename>
       <Filename>torbrowser.desktop</Filename>
       <Filename>org.onionshare.OnionShare.desktop</Filename>
+    </Include>
+  </Menu>
+  <Menu>
+    <Name>Académie</Name>
+    <Directory>gcad-academie.directory</Directory>
+    <Include>
+      <Category>X-GCAD-Academie</Category>
     </Include>
   </Menu>
   <Menu>
