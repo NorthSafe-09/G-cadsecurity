@@ -41,7 +41,8 @@ primary-color='#000000'
 color-scheme='prefer-dark'
 accent-color='red'
 EOF
-if [[ ! -f /etc/dconf/profile/user ]]; then
+# On garde le profil de Fedora s'il existe (/usr/share/dconf/profile/user)
+if [[ ! -f /etc/dconf/profile/user && ! -f /usr/share/dconf/profile/user ]]; then
     mkdir -p /etc/dconf/profile
     printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user
 fi
@@ -54,8 +55,10 @@ logo='/usr/share/pixmaps/gcad-logo.png'
 banner-message-enable=true
 banner-message-text='G-CAD Security — Accès protégé'
 EOF
-# Profil dconf de GDM (créé seulement s'il n'existe pas, pour ne pas écraser Fedora)
-if [[ ! -f /etc/dconf/profile/gdm ]]; then
+# Profil dconf de GDM : celui de Fedora (/usr/share/dconf/profile/gdm) lit déjà
+# /etc/dconf/db/gdm.d. Le nôtre l'écrasait et l'écran de connexion pouvait
+# démarrer sans ses réglages par défaut. On ne le crée que si Fedora n'en a aucun.
+if [[ ! -f /etc/dconf/profile/gdm && ! -f /usr/share/dconf/profile/gdm ]]; then
     mkdir -p /etc/dconf/profile
     printf 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' > /etc/dconf/profile/gdm
 fi

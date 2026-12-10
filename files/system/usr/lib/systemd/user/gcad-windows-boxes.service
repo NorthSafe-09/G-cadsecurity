@@ -1,17 +1,23 @@
 [Unit]
 Description=G-CAD : installe GNOME Boxes (machines virtuelles Windows) une seule fois
-After=secureblue-flatpak-setup.service
+After=secureblue-flatpak-setup.service graphical-session.target
 ConditionUser=!@system
 ConditionPathExists=!%h/.local/share/gcad/boxes-ok
-StartLimitIntervalSec=0
+# Au plus 10 essais par jour sans Internet
+StartLimitIntervalSec=1d
+StartLimitBurst=10
 
 [Service]
 Type=oneshot
+# Laisse 2 minutes au bureau, puis installe en priorité basse
+ExecStartPre=/usr/bin/sleep 120
+Nice=19
+IOSchedulingClass=idle
 ExecStartPre=/usr/bin/flatpak remote-add --user --if-not-exists --subset=verified flathub /usr/share/secureblue/flathub.flatpakrepo
 ExecStart=/usr/bin/bash -c 'flatpak install --user --noninteractive -y flathub org.gnome.Boxes'
 ExecStartPost=/usr/bin/bash -c 'mkdir -p %h/.local/share/gcad && touch %h/.local/share/gcad/boxes-ok'
 Restart=on-failure
-RestartSec=60
+RestartSec=600
 
 [Install]
 WantedBy=default.target

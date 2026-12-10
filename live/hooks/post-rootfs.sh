@@ -129,5 +129,8 @@ EOF
 cat >/usr/share/anaconda/post-scripts/mises-a-jour-signees.ks <<FIN
 %post --erroronfail --log=/tmp/gcad-mises-a-jour.log
 bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${IMAGE_REF}:${IMAGE_TAG}
+# Écran Intel figé après le mot de passe du disque : appliqué dès l'installation
+# (kargs.d n'est lu qu'aux mises à jour, pas par l'installateur).
+rpm-ostree kargs --append-if-missing=i915.enable_psr=0 || true
 %end
 FIN

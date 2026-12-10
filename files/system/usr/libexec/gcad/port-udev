@@ -13,5 +13,19 @@ if grep -qxF "$ID" "$GCAD_ETC/ports.autorises" 2>/dev/null; then
     exit 0
 fi
 
+# Clavier, souris, pavé (classe d'interface 03) et personne de connecté :
+# on ne bloque JAMAIS, sinon impossible de se connecter (flèche figée).
+est_hid() {
+    local i
+    for i in "$SYS"/*:*/bInterfaceClass; do
+        [[ -r "$i" && "$(cat "$i")" == 03 ]] && return 0
+    done
+    return 1
+}
+if est_hid && ! session_active >/dev/null; then
+    journal "Appareil d'entrée laissé actif (aucune session ouverte) : $K"
+    exit 0
+fi
+
 echo 0 > "$SYS/authorized" 2>/dev/null
 systemctl start --no-block "gcad-port@${K}.service"

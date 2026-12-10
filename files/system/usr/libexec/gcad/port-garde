@@ -27,6 +27,9 @@ until session_active >/dev/null; do
     sleep 2
 done
 
+# Laisse le bureau finir de s'afficher avant le compte à rebours
+sleep 15
+
 FIN=$(( $(date +%s) + DELAI_PORT ))
 ESSAIS=0
 PID=""

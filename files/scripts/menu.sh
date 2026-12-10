@@ -22,8 +22,7 @@ dot-position='BOTTOM'
 
 [org/gnome/shell/extensions/arcmenu]
 menu-layout='Windows'
-distro-icon=0
-menu-button-icon='Distro_Icon'
+menu-button-icon='Custom_Icon'
 custom-menu-button-icon='file:///usr/share/pixmaps/gcad-logo.png'
 menu-button-icon-size=28
 FIN
