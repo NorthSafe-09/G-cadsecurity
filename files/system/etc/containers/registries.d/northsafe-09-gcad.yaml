@@ -1,0 +1,5 @@
+# G-CAD : les signatures de l'image sont stockées à côté de l'image (cosign / sigstore).
+# Nom du registre en minuscules : c'est ainsi que podman, skopeo et bootc l'écrivent.
+docker:
+  ghcr.io/northsafe-09/gcad:
+    use-sigstore-attachments: true

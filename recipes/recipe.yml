@@ -93,6 +93,10 @@ modules:
       - forteresse.sh
       - menu.sh
 
-  # Installe la politique de signature pour que les PC clients
-  # n'acceptent que les mises à jour signées avec TA clé
-  - type: signing
+  # Politique de signature : les PC clients n'acceptent que les mises à jour
+  # signées avec TA clé. Remplace le module « signing » de BlueBuild, qui
+  # écrasait la politique stricte de secureblue et écrivait le nom de l'image
+  # en majuscules (signature jamais exigée). Voir files/scripts/signature.sh.
+  - type: script
+    scripts:
+      - signature.sh
