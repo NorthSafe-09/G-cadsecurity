@@ -71,7 +71,14 @@ modules:
         - clamav
         - clamav-update
         - hashdeep
-        # IA locale
+        # IA locale : ollama installé plus bas, dans son propre module
+
+  # IA locale (Ollama). Le paquet tire ollama-rocm + rocblas (~2 Go, cartes AMD) :
+  # retirés juste après par ia-sans-rocm.sh, l'IA tourne sur le processeur.
+  - type: dnf
+    install:
+      skip-unavailable: true
+      packages:
         - ollama
 
   # VPN Mullvad, depuis le dépôt RPM officiel de Mullvad.
@@ -85,9 +92,11 @@ modules:
       packages:
         - mullvad-vpn
 
-  # Image de marque, confidentialité par défaut, forteresse
+  # Image de marque, confidentialité par défaut, forteresse.
+  # ia-sans-rocm.sh en premier, APRÈS tous les modules dnf.
   - type: script
     scripts:
+      - ia-sans-rocm.sh
       - branding.sh
       - confidentialite.sh
       - forteresse.sh
