@@ -72,7 +72,7 @@ rm -f /etc/systemd/user/org.gnome.Shell@user.service.d/override.conf
 
 # Outils d'invité VM : coupés dans le système installé (forteresse.sh), mais
 # utiles pour ESSAYER la clé dans VirtualBox/QEMU/VMware (écran, souris).
-for u in vboxservice.service vmtoolsd.service qemu-guest-agent.service; do
+for u in vboxservice.service vmtoolsd.service vgauthd.service qemu-guest-agent.service spice-vdagentd.service; do
     systemctl enable "$u" 2>/dev/null || :
 done
 
@@ -95,9 +95,9 @@ FIN
 # Favori « Installer » : les favoris G-CAD (dconf) remplacent ceux de livesys,
 # on ajoute donc l'installateur en tête, dans la session d'essai seulement.
 if [[ -f /etc/dconf/db/local.d/60-gcad-menu ]]; then
-    if [[ -f /usr/share/applications/liveinst.desktop ]]; then appli=liveinst.desktop
-    else appli=anaconda.desktop; fi
-    sed -i "s/^favorite-apps=\['/favorite-apps=['${appli}', '/" /etc/dconf/db/local.d/60-gcad-menu
+    # livesys-gnome renomme liveinst.desktop en anaconda.desktop au démarrage :
+    # on met les deux noms (GNOME ignore celui qui n'existe pas).
+    sed -i "s/^favorite-apps=\['/favorite-apps=['anaconda.desktop', 'liveinst.desktop', '/" /etc/dconf/db/local.d/60-gcad-menu
     dconf update
 fi
 

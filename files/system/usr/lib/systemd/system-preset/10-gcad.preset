@@ -1,0 +1,11 @@
+# G-CAD : outils d'invité de machine virtuelle coupés sur un PC installé
+# (services privilégiés qui parlent à l'hôte de la VM). Pas de mask : on peut
+# les réactiver dans une VM avec « systemctl enable --now <service> ».
+# Prioritaire sur 90-default.preset, que systemd applique au premier démarrage
+# (machine-id vide) et qui les remettrait en « enable ».
+# La session d'essai de la clé USB les active explicitement (post-rootfs.sh).
+disable vboxservice.service
+disable vmtoolsd.service
+disable vgauthd.service
+disable qemu-guest-agent.service
+disable spice-vdagentd.service
