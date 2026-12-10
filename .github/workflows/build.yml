@@ -125,14 +125,14 @@ jobs:
           persist-credentials: false
 
       # Conteneur officiel de Parrot : il contient déjà la clé qui signe les paquets Parrot
-      # Image de construction : parrotsec/core:7, figée par empreinte quand
+      # Image de construction : parrotsec/core (pas d étiquette 7 sur Docker Hub), figée par empreinte quand
       # PARROT_CORE_DIGEST est rempli (sha256:…). Plus de repli silencieux vers
       # :latest : si l'image 7 manque, la construction s'arrête.
       - name: Construire l'ISO dans Parrot
         shell: bash
         env:
-          PARROT_CORE: parrotsec/core:7
-          PARROT_CORE_DIGEST: ""
+          PARROT_CORE: parrotsec/core:latest
+          PARROT_CORE_DIGEST: "sha256:1e05dccdaf7eb1e58391ee75e5d762d1fa1a2d57238cac1917297b7d39a83c1d"
         run: |
           set -euo pipefail
           if [[ -n "$PARROT_CORE_DIGEST" ]]; then
