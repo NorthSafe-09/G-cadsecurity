@@ -35,7 +35,7 @@ Tout est **désactivé et en mode TEST** à la livraison : le client règle chaq
 | Essais avant effacement | N mauvais mots de passe d'affilée sur un vrai compte local = effacement (un nom inventé ne compte pas) | `pam-garde` |
 | Contrôle des ports USB | Tout appareil inconnu est bloqué ; code des ports ou débranchement en 60 s, sinon effacement (3 mauvais codes = effacement) | `port-udev`, `port-garde`, règle udev |
 | Pas d'Internet sans VPN | Pare-feu nftables : rien ne sort hors du tunnel VPN, pas de fuite DNS | `killswitch-appliquer` |
-| Fake Travel | Fausse position (service de localisation GeoClue) et fuseau horaire de la ville choisie | `gcad-fake-travel` |
+| Fake Travel | Fuseau horaire de la ville choisie ; fausse position GeoClue seulement si la localisation est activée (secureblue la coupe par défaut, et G-CAD la laisse coupée) | `gcad-fake-travel` |
 | Écran de mot de passe | L'affiche G-CAD au démarrage, avec la demande du mot de passe du disque | thème Plymouth `gcad` |
 
 Limites à connaître :

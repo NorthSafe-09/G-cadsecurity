@@ -7,6 +7,18 @@
 #    du même pays pour que tout concorde.
 YAD=(yad --center --window-icon=gcad --image=gcad --title="Fake Travel")
 
+# secureblue masque le service de localisation (geoclue) : aucune application
+# ne peut lire la position, ni vraie ni fausse. On ne le réactive PAS (ce serait
+# un recul de la vie privée) : dans ce cas Fake Travel change seulement le
+# fuseau horaire, et le dit clairement.
+if [[ "$(systemctl is-enabled geoclue.service 2>/dev/null)" == masked ]]; then
+    GEOCLUE=0
+    AVIS="\n\n<i>Localisation coupée par la sécurité du système : aucune application ne voit\nta position. Fake Travel change donc seulement le <b>fuseau horaire</b>.</i>"
+else
+    GEOCLUE=1
+    AVIS=""
+fi
+
 VILLES=(
 "Paris|48.8566|2.3522|Europe/Paris"
 "Londres|51.5072|-0.1276|Europe/London"
@@ -33,7 +45,7 @@ for v in "${VILLES[@]}"; do liste+="${v%%|*}!"; done
 liste+="Coordonnées personnalisées"
 
 r=$("${YAD[@]}" --form --width=460 \
-    --text="<b>Fake Travel</b>\n\nChoisis où l'ordinateur doit croire qu'il se trouve.\nPour les sites web, connecte aussi ton VPN dans ce pays." \
+    --text="<b>Fake Travel</b>\n\nChoisis où l'ordinateur doit croire qu'il se trouve.\nPour les sites web, connecte aussi ton VPN dans ce pays.${AVIS}" \
     --field="Destination:CB" "$liste" \
     --field="Latitude (si personnalisé)" "" \
     --field="Longitude (si personnalisé)" "" \
@@ -56,10 +68,18 @@ if [[ "$dest" != "Coordonnées personnalisées" ]]; then
         [[ "$nom" == "$dest" ]] && { lat="$la"; lon="$lo"; tz="$z"; }
     done
 fi
-[[ "$fuseau" == TRUE ]] || tz="-"
+[[ "$fuseau" == TRUE || "$GEOCLUE" == 0 ]] || tz="-"
+if [[ "$GEOCLUE" == 0 && "$tz" == "-" ]]; then
+    "${YAD[@]}" --text="Avec la localisation coupée, Fake Travel ne peut changer que le fuseau horaire\n(choisis une ville de la liste)." --button="OK:0"
+    exit 0
+fi
 
 if run0 /usr/libexec/gcad/centre-root faketravel "$lat" "$lon" "$tz"; then
-    notify-send -i gcad "Fake Travel" "Position simulée : $dest"
+    if [[ "$GEOCLUE" == 1 ]]; then
+        notify-send -i gcad "Fake Travel" "Position simulée : $dest"
+    else
+        notify-send -i gcad "Fake Travel" "Fuseau horaire de $dest appliqué (localisation coupée)"
+    fi
 else
     "${YAD[@]}" --image=dialog-error --text="Impossible d'appliquer cette position (coordonnées invalides ?)." --button="OK:0"
 fi

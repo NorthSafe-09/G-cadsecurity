@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Fake Travel
-Comment=Donner une fausse position à l'ordinateur
+Comment=Fuseau horaire d'une autre ville (et fausse position si la localisation est activée)
 Exec=gcad-fake-travel
 Icon=gcad
 Categories=Utility;Security;
