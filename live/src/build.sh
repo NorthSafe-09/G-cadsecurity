@@ -42,7 +42,7 @@ DRACUT_NO_XATTR=1 dracut -v --force --zstd --reproducible --no-hostonly \
     "/usr/lib/modules/${kernel}/initramfs.img" "${kernel}"
 
 # Pas d'installations en arrière-plan dans la session d'essai
-for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer gcad-ia-alpaca.service podman-auto-update.timer; do
+for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer; do
     systemctl disable --global "$u" 2>/dev/null || :
 done
 for u in rpm-ostreed-automatic.timer rpm-ostree-countme.timer bootloader-update.service; do

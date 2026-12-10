@@ -23,6 +23,9 @@ dot-position='BOTTOM'
 FIN
 dconf update || true
 
+# Mullvad VPN : le service doit tourner pour que l'application se connecte
+systemctl enable mullvad-daemon.service 2>/dev/null || true
+
 # Ollama tourne en service local (aucune donnée ne quitte le PC)
 systemctl enable ollama.service 2>/dev/null || true
 # Un modèle d'IA (llama3.2) se télécharge tout seul au premier démarrage

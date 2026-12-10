@@ -14,12 +14,29 @@ if [[ -L /mnt ]]; then rm -f /mnt && mkdir -m 0755 /mnt; fi
 sed -i '/^UMASK[[:blank:]]/s/027/022/' /etc/login.defs
 
 # Pas d'installations ni de mises à jour en arrière-plan dans la session d'essai
-for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer gcad-ia-alpaca.service; do
+for u in secureblue-flatpak-setup.service secureblue-flatpak-setup.timer secureblue-bazaar-setup.timer podman-auto-update.timer; do
     systemctl disable --global "$u" 2>/dev/null || :
 done
 for u in rpm-ostreed-automatic.timer rpm-ostree-countme.service rpm-ostree-countme.timer bootloader-update.service; do
     systemctl disable "$u" 2>/dev/null || :
 done
+# Alpaca (interface des agents IA pour Ollama) directement sur la clé :
+# il marche dès le démarrage, même sans Internet. Si le téléchargement
+# échoue pendant la construction, gcad-ia-alpaca.service le réinstalle
+# à la connexion (Internet requis).
+if flatpak remote-add --system --if-not-exists --subset=verified flathub /usr/share/secureblue/flathub.flatpakrepo \
+   && flatpak install --system --noninteractive -y flathub com.jeffser.Alpaca; then
+    echo "Alpaca installé sur la clé"
+else
+    echo "AVERTISSEMENT : Alpaca non installé sur la clé, il sera téléchargé à la connexion" >&2
+fi
+# Bazaar (magasin d'applications open source, Flathub vérifié) aussi sur la clé
+if flatpak install --system --noninteractive -y flathub io.github.kolunmi.Bazaar; then
+    echo "Bazaar installé sur la clé"
+else
+    echo "AVERTISSEMENT : Bazaar non installé sur la clé" >&2
+fi
+
 # Alléger la session d'essai : pas d'indexation ni de mise à jour antivirus au démarrage
 systemctl --global mask tracker-miner-fs-3.service tracker-miner-fs-control-3.service tracker-extract-3.service 2>/dev/null || :
 systemctl disable clamav-freshclam.service clamav-freshclam.timer 2>/dev/null || :
