@@ -30,6 +30,12 @@ if flatpak remote-add --system --if-not-exists --subset=verified flathub /usr/sh
 else
     echo "AVERTISSEMENT : Alpaca non installé sur la clé, il sera téléchargé à la connexion" >&2
 fi
+# Bazaar (magasin d'applications open source, Flathub vérifié) aussi sur la clé
+if flatpak install --system --noninteractive -y flathub io.github.kolunmi.Bazaar; then
+    echo "Bazaar installé sur la clé"
+else
+    echo "AVERTISSEMENT : Bazaar non installé sur la clé" >&2
+fi
 
 # Alléger la session d'essai : pas d'indexation ni de mise à jour antivirus au démarrage
 systemctl --global mask tracker-miner-fs-3.service tracker-miner-fs-control-3.service tracker-extract-3.service 2>/dev/null || :
