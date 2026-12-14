@@ -31,6 +31,8 @@ modules:
         - nftables # coupe-circuit VPN
         - gnome-shell-extension-apps-menu # menu Applications par catégories (style Parrot)
         - gnome-shell-extension-places-menu # menu Emplacements
+        - git-core # récupère OsintHunter (version fixe) pendant la construction
+        - python3-pip # environnement Python d'OsintHunter
 
   # Vie privée + outils de test d'intrusion (style Parrot OS).
   # skip-unavailable : un outil retiré de Fedora ne bloque pas la construction.
@@ -92,6 +94,7 @@ modules:
       - confidentialite.sh
       - forteresse.sh
       - menu.sh
+      - osinthunter.sh # OsintHunter 2.0, menu Enquête numérique
 
   # Politique de signature : les PC clients n'acceptent que les mises à jour
   # signées avec TA clé. Remplace le module « signing » de BlueBuild, qui

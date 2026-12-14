@@ -101,6 +101,9 @@ if command -v flatpak >/dev/null 2>&1; then
     fi
 fi
 
+# --- 2c. OsintHunter 2.0 (enquête OSINT), version fixe vérifiée ---
+/usr/libexec/gcad/osinthunter-installer
+
 # --- 3. run0 (élévation des droits utilisée par les scripts G-CAD) ---
 # Debian 13 l'a normalement ; sinon on passe par pkexec.
 if ! command -v run0 >/dev/null 2>&1; then

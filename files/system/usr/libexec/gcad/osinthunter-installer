@@ -1,0 +1,57 @@
+#!/bin/sh
+# Installe OsintHunter 2.0 (enquête OSINT et forensique) dans l'image,
+# PENDANT LA CONSTRUCTION, pour GCAD OS et pour Phantom.
+#   GCAD OS : appelé par files/scripts/osinthunter.sh
+#   Phantom : appelé par parrot/config/hooks/live/0100-gcad-fantome.hook.chroot
+# Rien n'est téléchargé sur le PC du client : tout est figé dans l'image.
+#
+# Version FIXE et vérifiée :
+#   - code : un commit précis, relu (pas de « dernière version » automatique) ;
+#   - dépendances : versions fixes, chaque fichier vérifié par SHA-256
+#     (/usr/share/gcad/osinthunter/requirements.lock), paquets binaires seulement.
+# Pour mettre à jour : relire le nouveau code, changer COMMIT, puis régénérer
+# requirements.lock (pip-compile --generate-hashes sur leur requirements.txt).
+set -eu
+
+DEPOT="https://github.com/letox4/OsintHunter"
+COMMIT="9b66033d14da803be0d3260ad1b60e9e22b73679"   # 8 déc. 2026, version 2.0
+CIBLE="/usr/lib/gcad/osinthunter"
+VERROU="/usr/share/gcad/osinthunter/requirements.lock"
+
+for outil in git python3; do
+    command -v "$outil" >/dev/null 2>&1 || { echo "ERREUR : $outil manquant pour installer OsintHunter" >&2; exit 1; }
+done
+[ -f "$VERROU" ] || { echo "ERREUR : $VERROU introuvable" >&2; exit 1; }
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+echo "==> OsintHunter : code (commit $COMMIT)"
+git init -q "$tmp/src"
+git -C "$tmp/src" fetch -q --depth 1 "$DEPOT" "$COMMIT"
+git -C "$tmp/src" checkout -q FETCH_HEAD
+if [ "$(git -C "$tmp/src" rev-parse HEAD)" != "$COMMIT" ]; then
+    echo "ERREUR : le code d'OsintHunter ne correspond pas au commit attendu" >&2
+    exit 1
+fi
+
+rm -rf "$CIBLE"
+mkdir -p "$CIBLE"
+# Seulement ce qui sert à faire tourner l'outil (pas les captures d'écran ni les tests)
+for f in app web plugins osinthunter.py LICENSE README.md; do
+    cp -a "$tmp/src/$f" "$CIBLE/"
+done
+
+echo "==> OsintHunter : dépendances (vérifiées par SHA-256)"
+python3 -m venv "$CIBLE/venv"
+"$CIBLE/venv/bin/python" -m pip install --no-cache-dir --disable-pip-version-check -q \
+    --require-hashes --only-binary :all: -r "$VERROU"
+
+# Fichiers Python précompilés : /usr est en lecture seule sur le PC du client
+"$CIBLE/venv/bin/python" -m compileall -q "$CIBLE/app" >/dev/null
+
+echo "==> OsintHunter : essai de démarrage"
+( cd "$CIBLE" && OSINT_DATA_DIR="$tmp/essai" "$CIBLE/venv/bin/python" -c "import app.main" )
+
+chmod -R a+rX,go-w "$CIBLE"
+echo "  + OsintHunter 2.0 installé dans $CIBLE"

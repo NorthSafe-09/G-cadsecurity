@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OsintHunter
+Comment=Enquête OSINT : pseudos, courriels, domaines, photos (avec consentement)
+Exec=gcad-osinthunter
+TryExec=gcad-osinthunter
+Icon=system-search
+Terminal=true
+StartupWMClass=gcad-osinthunter
+Categories=X-GCAD-Forensique;
+Keywords=osint;enquête;pseudo;username;sherlock;forensique;

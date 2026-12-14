@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# OsintHunter 2.0 : enquête OSINT (pseudos, courriels, domaines, photos, documents).
+# Petit serveur LOCAL (127.0.0.1, invisible du réseau) ; l'interface s'ouvre
+# dans une fenêtre séparée. Fermer cette fenêtre de terminal arrête l'outil.
+set -euo pipefail
+
+APP=/usr/lib/gcad/osinthunter
+export OSINT_DATA_DIR="$HOME/.local/share/gcad/osinthunter"
+export OSINT_PORT="${OSINT_PORT:-8787}"
+export PYTHONUTF8=1
+url="http://127.0.0.1:$OSINT_PORT"
+
+if [[ ! -x "$APP/venv/bin/python" ]]; then
+    echo "OsintHunter n'est pas installé sur ce système."
+    read -rp "Entrée pour fermer…" _
+    exit 1
+fi
+
+mkdir -p "$OSINT_DATA_DIR"
+chmod 700 "$OSINT_DATA_DIR"
+
+# Premier lancement : réglages de départ
+if [[ ! -f "$OSINT_DATA_DIR/settings.json" ]]; then
+    if [[ "$(cat /etc/gcad/edition 2>/dev/null || true)" == fantome ]]; then
+        # Phantom : toutes les recherches passent par Tor
+        printf '{"lang": "en", "use_tor": true}\n' > "$OSINT_DATA_DIR/settings.json"
+    else
+        printf '{"lang": "en"}\n' > "$OSINT_DATA_DIR/settings.json"
+    fi
+fi
+
+cat <<'TXT'
+=== OsintHunter 2.0 — G-CAD Security ===
+
+  Enquête en sources ouvertes : pseudos, courriels, domaines, IP,
+  photos et documents. Les dossiers restent sur ce PC.
+
+  À RESPECTER :
+   • Enquêter seulement sur toi-même, ou sur un client qui a signé
+     son accord. Chercher quelqu'un à son insu peut être illégal.
+   • La recherche d'image inversée envoie la photo sur un hébergeur
+     public temporaire : ne l'utilise pas avec des photos sensibles.
+   • Le coupe-circuit VPN et le mode Tor s'appliquent aussi à cet outil.
+
+  Ferme cette fenêtre pour arrêter OsintHunter.
+
+TXT
+
+# Ouvre l'interface quand le serveur est prêt
+(
+    for _ in $(seq 1 60); do
+        curl -fs -o /dev/null "$url" && break
+        sleep 0.5
+    done
+    if command -v trivalent >/dev/null 2>&1; then
+        # GCAD OS : fenêtre à part, profil de navigateur séparé
+        trivalent --app="$url" --user-data-dir="$HOME/.local/share/gcad/osinthunter-navigateur" \
+            --class=gcad-osinthunter --no-first-run >/dev/null 2>&1
+    else
+        xdg-open "$url" >/dev/null 2>&1
+    fi
+) &
+
+cd "$APP"
+exec "$APP/venv/bin/python" -m app --no-browser

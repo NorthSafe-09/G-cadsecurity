@@ -39,6 +39,9 @@ mat2
 inotify-tools
 xdg-user-dirs
 python3
+# OsintHunter (installé par le hook, version fixe)
+python3-venv
+git
 curl
 openssl
 
