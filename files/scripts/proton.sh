@@ -16,14 +16,28 @@ EMPREINTE_F45="D3AA11B3B1BFB96DF3CA26A2D59CE240EB3EE0B0"
 echo "==> Proton VPN : dépôt officiel (Fedora ${VERSION_FEDORA})"
 dnf install -y "$URL"
 
-# Vérifie que la clé ajoutée est bien celle de Proton
-cles=$(rpm -ql protonvpn-stable-release | grep -iE '\.(asc|gpg|key)$|rpm-gpg' || true)
+# Le paquet du dépôt ne contient qu'un fichier .repo : la clé de signature est
+# téléchargée ici, son empreinte vérifiée, puis importée AVANT l'installation.
+depot=$(rpm -ql protonvpn-stable-release | grep '\.repo$' | head -n1)
+[[ -n "$depot" ]] || { echo "ERREUR : fichier .repo de Proton introuvable" >&2; exit 1; }
+echo "    Dépôt : $depot"
+tmp=$(mktemp -d)
 empreintes=""
-for c in $cles; do
-    [[ -f "$c" ]] || continue
-    empreintes+=" $(gpg --show-keys --with-colons "$c" 2>/dev/null | awk -F: '/^fpr/{print $10}' | tr '\n' ' ')"
+for url in $(sed -n 's/^gpgkey *= *//p' "$depot" | tr ',' ' '); do
+    url="${url//\$releasever/$VERSION_FEDORA}"; url="${url//\$basearch/x86_64}"
+    case "$url" in
+        https://*) curl -fsSL --proto '=https' --retry 3 -o "$tmp/cle" "$url" ;;
+        file://*)  cp "${url#file://}" "$tmp/cle" ;;
+        *) continue ;;
+    esac
+    fp=$(gpg --show-keys --with-colons "$tmp/cle" 2>/dev/null | awk -F: '/^fpr/{print $10; exit}')
+    echo "    Clé $url : $fp"
+    empreintes+=" $fp"
+    if [[ "$VERSION_FEDORA" != 45 || "$fp" == "$EMPREINTE_F45" ]]; then
+        rpm --import "$tmp/cle"
+    fi
 done
-echo "    Clé(s) du dépôt :${empreintes:- aucune trouvée}"
+rm -rf "$tmp"
 if [[ "$VERSION_FEDORA" == 45 && "$empreintes" != *"$EMPREINTE_F45"* ]]; then
     echo "ERREUR : la clé du dépôt Proton ne correspond pas à l'empreinte officielle" >&2
     exit 1
