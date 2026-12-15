@@ -44,7 +44,17 @@ if [[ "$VERSION_FEDORA" == 45 && "$empreintes" != *"$EMPREINTE_F45"* ]]; then
 fi
 
 echo "==> Proton VPN : application (paquets signés vérifiés par dnf)"
-dnf install -y proton-vpn-gnome-desktop
+# Le script d'après-installation du démon essaie de (re)démarrer son service :
+# impossible pendant la construction (pas de systemd). Les paquets, eux, sont bien
+# installés : on le vérifie, puis on active le service pour le démarrage du PC.
+if ! dnf install -y proton-vpn-gnome-desktop; then
+    rpm -q proton-vpn-gnome-desktop proton-vpn-gtk-app proton-vpn-daemon \
+        || { echo "ERREUR : installation de Proton VPN incomplète" >&2; exit 1; }
+    echo "    (avertissement du démon ignoré : pas de systemd pendant la construction)"
+fi
+for svc in $(rpm -ql proton-vpn-daemon | grep -E '/systemd/system/[^/]+\.service$' | xargs -n1 basename); do
+    systemctl enable "$svc" 2>/dev/null || true
+done
 
 chmod 755 /usr/libexec/gcad/vpn-premiere-connexion
 echo "  + Proton VPN installé"
