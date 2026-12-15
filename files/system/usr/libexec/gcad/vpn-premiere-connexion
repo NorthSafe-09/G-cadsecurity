@@ -9,5 +9,5 @@ mkdir -p "$(dirname "$marque")" && touch "$marque"
 sleep 8   # laisse le bureau finir de s'ouvrir
 command -v notify-send >/dev/null 2>&1 && notify-send -i proton-vpn-logo \
     "VPN gratuit Proton" \
-    "Crée ton compte gratuit (aucune carte demandée), puis clique sur « Connexion rapide ». Mullvad reste disponible dans le menu Vie privée."
+    "Crée ton compte gratuit (aucune carte demandée), puis clique sur « Connexion rapide ». Pour une protection maximale, passe ensuite à Mullvad VPN (menu Vie privée)."
 exec protonvpn-app
