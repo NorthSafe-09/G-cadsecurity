@@ -43,6 +43,7 @@ modules:
         - gnome-shell-extension-dash-to-panel # barre des tâches en bas (activée par menu.sh)
         # ArcMenu retiré : absent des dépôts Fedora 45 (le menu Applications
         # par catégories d'apps-menu le remplace).
+        - gnome-shell-extension-appindicator # icône de Proton VPN dans la barre
         - keepassxc # coffre de mots de passe hors ligne
         - tor # démon Tor pour le mode anonyme global (type AnonSurf)
         - torbrowser-launcher # Tor Browser officiel
@@ -95,6 +96,7 @@ modules:
       - forteresse.sh
       - menu.sh
       - osinthunter.sh # OsintHunter 2.0, menu Enquête numérique
+      - proton.sh # Proton VPN gratuit (dépôt officiel), s'ouvre à la 1re connexion
 
   # Politique de signature : les PC clients n'acceptent que les mises à jour
   # signées avec TA clé. Remplace le module « signing » de BlueBuild, qui

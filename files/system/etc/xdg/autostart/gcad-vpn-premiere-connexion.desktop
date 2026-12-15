@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Proton VPN (première connexion)
+Comment=Ouvre le VPN gratuit Proton une seule fois, à la première connexion
+Exec=/usr/libexec/gcad/vpn-premiere-connexion
+TryExec=protonvpn-app
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
